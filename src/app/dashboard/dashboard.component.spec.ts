@@ -343,9 +343,10 @@ describe("DashboardComponent", (): void => {
 
             const result = component.rowingData();
 
-            expect(result.speed).toBe(3);
-            expect(result.avgStrokePower).toBe(150);
-            expect(result.strokeRate).toBe(25);
+            expect(result.speed).toBeCloseTo(10 / 3); // weights 1:2 → (2 + 2×4) / 3
+            expect(result.avgStrokePower).toBeCloseTo(500 / 3);
+            // first stroke after a (re)start has an untrustworthy rate, so only the second counts
+            expect(result.strokeRate).toBe(30);
             expect(result.distance).toBe(20);
             expect(result.strokeCount).toBe(2);
             expect(result.dragFactor).toBe(90);
@@ -386,15 +387,15 @@ describe("DashboardComponent", (): void => {
 
             const result = component.rowingData();
 
-            expect(result.speed).toBe(3);
-            expect(result.avgStrokePower).toBe(150);
-            expect(result.strokeRate).toBe(25);
-            expect(result.dragFactor).toBe(85);
-            expect(result.driveDuration).toBeCloseTo(0.9);
-            expect(result.recoveryDuration).toBeCloseTo(1.3);
-            expect(result.peakForce).toBe(250);
-            expect(result.distPerStroke).toBe(9);
-            expect(result.driveLength).toBeCloseTo(1.2);
+            expect(result.speed).toBeCloseTo(10 / 3);
+            expect(result.avgStrokePower).toBeCloseTo(500 / 3);
+            expect(result.strokeRate).toBe(30);
+            expect(result.dragFactor).toBeCloseTo(260 / 3);
+            expect(result.driveDuration).toBeCloseTo(2.8 / 3);
+            expect(result.recoveryDuration).toBeCloseTo(4 / 3);
+            expect(result.peakForce).toBeCloseTo(800 / 3);
+            expect(result.distPerStroke).toBeCloseTo(28 / 3);
+            expect(result.driveLength).toBeCloseTo(3.8 / 3);
             expect(result.distance).toBe(20);
             expect(result.strokeCount).toBe(2);
         });
@@ -410,7 +411,7 @@ describe("DashboardComponent", (): void => {
             allMetricsSubject.next(metrics2);
             allMetricsSubject.next(metrics3);
 
-            expect(component.rowingData().speed).toBe(25);
+            expect(component.rowingData().speed).toBeCloseTo(80 / 3); // (20 + 2×30) / 3
         });
 
         it("should return latest value when buffer has only one entry", (): void => {
@@ -471,8 +472,8 @@ describe("DashboardComponent", (): void => {
             allMetricsSubject.next(metrics1);
             allMetricsSubject.next(metrics2);
 
-            // no reset: buffer still averages. avg=(200+100)/2=150, not raw 100 (what a reset would yield)
-            expect(component.rowingData().avgStrokePower).toBe(150);
+            // no reset: buffer still averages. weighted avg=(200+2×100)/3≈133.3, not raw 100 (what a reset would yield)
+            expect(component.rowingData().avgStrokePower).toBeCloseTo(400 / 3);
         });
 
         it("should update last buffer entry in-place when strokeCount is unchanged", (): void => {
@@ -517,8 +518,8 @@ describe("DashboardComponent", (): void => {
             allMetricsSubject.next(update1);
             allMetricsSubject.next(update2);
 
-            // avg=(80+90+130)/3=100; without coalescing avg would be (100+120+130)/3≈116.7
-            expect(component.rowingData().avgStrokePower).toBe(100);
+            // weighted avg=(80+2×90+3×130)/6≈108.3; without coalescing it would be (110+2×120+3×130)/6≈123.3
+            expect(component.rowingData().avgStrokePower).toBeCloseTo(650 / 6);
         });
 
         it("should never average handleForces", (): void => {
@@ -564,7 +565,7 @@ describe("DashboardComponent", (): void => {
             allMetricsSubject.next(metrics2);
             allMetricsSubject.next(metrics3);
 
-            expect(component.rowingData().speed).toBe(5);
+            expect(component.rowingData().speed).toBeCloseTo(16 / 3);
         });
 
         it("should trim buffer when window size decreases", (): void => {
@@ -582,7 +583,7 @@ describe("DashboardComponent", (): void => {
             const metrics4 = createMockMetrics({ distance: 40, strokeCount: 4, speed: 40, strokeRate: 20 });
             allMetricsSubject.next(metrics4);
 
-            expect(component.rowingData().speed).toBe(35);
+            expect(component.rowingData().speed).toBeCloseTo(110 / 3);
         });
 
         it("should keep buffer when window size increases", (): void => {
@@ -600,7 +601,7 @@ describe("DashboardComponent", (): void => {
             const metrics4 = createMockMetrics({ distance: 40, strokeCount: 4, speed: 40, strokeRate: 20 });
             allMetricsSubject.next(metrics4);
 
-            expect(component.rowingData().speed).toBe(30);
+            expect(component.rowingData().speed).toBeCloseTo(200 / 6);
         });
 
         it("should switch averaged key set when mode changes from all to performance", (): void => {
@@ -623,7 +624,7 @@ describe("DashboardComponent", (): void => {
             allMetricsSubject.next(metrics1);
             allMetricsSubject.next(metrics2);
 
-            expect(component.rowingData().dragFactor).toBe(90);
+            expect(component.rowingData().dragFactor).toBeCloseTo(280 / 3);
 
             setAveragingConfig("performance", 2);
 
@@ -672,7 +673,7 @@ describe("DashboardComponent", (): void => {
             });
             allMetricsSubject.next(metrics3);
 
-            expect(component.rowingData().dragFactor).toBe(110);
+            expect(component.rowingData().dragFactor).toBeCloseTo(340 / 3);
         });
 
         it("should accumulate fresh buffer after strokeRate-zero reset", (): void => {
@@ -693,7 +694,61 @@ describe("DashboardComponent", (): void => {
             allMetricsSubject.next(metrics4);
             allMetricsSubject.next(metrics5);
 
-            expect(component.rowingData().speed).toBe(25);
+            expect(component.rowingData().speed).toBeCloseTo(80 / 3);
+        });
+
+        it("should not average the stopped (strokeRate zero) entry into the first stroke after a pause", (): void => {
+            setAveragingConfig("performance", 3);
+
+            allMetricsSubject.next(
+                createMockMetrics({ distance: 100, strokeCount: 10, speed: 4, strokeRate: 20 }),
+            );
+            allMetricsSubject.next(
+                createMockMetrics({ distance: 100, strokeCount: 10, speed: 0, strokeRate: 0 }),
+            );
+
+            const restart = createMockMetrics({ distance: 110, strokeCount: 11, speed: 3, strokeRate: 8 });
+            allMetricsSubject.next(restart);
+
+            expect(component.rowingData().speed).toBe(3);
+        });
+
+        it("should ignore the stroke rate of the first stroke after a pause", (): void => {
+            setAveragingConfig("performance", 3);
+
+            allMetricsSubject.next(
+                createMockMetrics({ distance: 100, strokeCount: 10, speed: 0, strokeRate: 0 }),
+            );
+            // rate measured across the rest period
+            allMetricsSubject.next(
+                createMockMetrics({ distance: 110, strokeCount: 11, speed: 3, strokeRate: 8 }),
+            );
+            allMetricsSubject.next(
+                createMockMetrics({ distance: 120, strokeCount: 12, speed: 3, strokeRate: 22 }),
+            );
+            allMetricsSubject.next(
+                createMockMetrics({ distance: 130, strokeCount: 13, speed: 3, strokeRate: 25 }),
+            );
+
+            // weights 2:3 over the two valid strokes → (2×22 + 3×25) / 5
+            expect(component.rowingData().strokeRate).toBeCloseTo(119 / 5);
+        });
+
+        it("should weight the newest stroke most", (): void => {
+            setAveragingConfig("performance", 3);
+
+            allMetricsSubject.next(
+                createMockMetrics({ distance: 10, strokeCount: 1, avgStrokePower: 100, strokeRate: 20 }),
+            );
+            allMetricsSubject.next(
+                createMockMetrics({ distance: 20, strokeCount: 2, avgStrokePower: 100, strokeRate: 20 }),
+            );
+            allMetricsSubject.next(
+                createMockMetrics({ distance: 30, strokeCount: 3, avgStrokePower: 160, strokeRate: 20 }),
+            );
+
+            // (100 + 2×100 + 3×160) / 6 = 130, where a plain average would give 120
+            expect(component.rowingData().avgStrokePower).toBe(130);
         });
     });
 
