@@ -26,7 +26,7 @@
 - **Weighted averaging:** the newest stroke counts most (with a window of 3, weights are 3:2:1). The default is now _Performance_, window 3, so pace, power and stroke rate are smoothed out of the box.
 - **Averaging bug fixes:** the first stroke after a start or pause is no longer averaged together with the "stopped" zero reading, which roughly halved it, e.g. 8 spm on the first pull. That first stroke's rate, which is measured across the rest period, is also ignored.
 - **Drag factor** shown in thousands (17.8K); drive and recovery times to one decimal (1.0 / 1.8 sec).
-- **Renamed tiles:** _Timer_ → _Elapsed Time_; _Dist / Stroke_ → _Stroke Length_, with unit `m` and a rower-between-arrows icon.
+- **Tile names:** _Timer_ → _Elapsed Time_; _Dist / Stroke_ → _Dist/Stroke_, with unit `m` (was `m/stk`) and a rower-between-arrows icon.
 - **BLE mode** FTMS is shown as _Rower_ in the toolbar.
 - **Peak Force** tile rounds to whole newtons (upstream shows the raw value, e.g. 441.8092956542969).
 

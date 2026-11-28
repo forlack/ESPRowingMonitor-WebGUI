@@ -148,7 +148,7 @@ const TILE_REGISTRY = {
     },
     DistPerStroke: {
         id: "distPerStroke" as const,
-        label: "Stroke Length",
+        label: "Dist/Stroke",
         // composite: rower (as on Stroke Rate) with an arrow on each side for "distance per stroke"
         icon: "west|rowing|east",
         defaultRowSpan: 1,

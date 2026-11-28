@@ -34,7 +34,7 @@ export class MetricComponent {
     readonly variant: InputSignal<MetricVariant> = input<MetricVariant>("normal");
 
     readonly showIcon: Signal<boolean>;
-    // "left|main|right" draws small side glyphs around the main icon (e.g. Stroke Length: ← rower →)
+    // "left|main|right" draws small side glyphs around the main icon (e.g. Dist/Stroke: ← rower →)
     readonly iconGlyphs: Signal<Array<string>> = computed((): Array<string> =>
         (this.icon() ?? "").split("|"),
     );
