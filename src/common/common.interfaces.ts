@@ -90,10 +90,16 @@ export type ThemeMode = "dark" | "light";
 
 export type TileHeaderStyle = "text" | "icon";
 
+export type BatteryIndicatorMode = "low" | "always";
+
 export interface IDisplayGeneralConfig {
     unitSystem: UnitSystem;
     theme: ThemeMode;
     tileHeader: TileHeaderStyle;
+    // toolbar: battery icon only at or below LOW_BATTERY_LEVEL, or always
+    batteryIndicator: BatteryIndicatorMode;
+    showLapButton: boolean;
+    showLogbookButton: boolean;
 }
 
 /**
@@ -158,6 +164,9 @@ export class Config {
             unitSystem: "metric",
             theme: "dark",
             tileHeader: "text",
+            batteryIndicator: "low",
+            showLapButton: false,
+            showLogbookButton: false,
         },
         forceCurve: {
             showPeakForceInTitle: true,

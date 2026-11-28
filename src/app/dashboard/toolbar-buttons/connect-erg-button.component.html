@@ -8,8 +8,10 @@
         (click)="ergoMonitorDiscovery()"
         mat-icon-button
     >
-        <mat-icon [class]="ergConnectionStatus().status === 'connecting' ? 'blink' : ''">{{
-            BleConnectionStatusIcons[ergConnectionStatus().status]
-        }}</mat-icon>
+        <mat-icon
+            [class.dim]="ergConnectionStatus().status !== 'connected'"
+            [class]="ergConnectionStatus().status === 'connecting' ? 'blink' : ''"
+            >{{ BleConnectionStatusIcons[ergConnectionStatus().status] }}</mat-icon
+        >
     </button>
 }

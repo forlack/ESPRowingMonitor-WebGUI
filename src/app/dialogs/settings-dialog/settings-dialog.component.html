@@ -35,6 +35,11 @@
     </mat-tab-group>
 </div>
 <div mat-dialog-actions align="end">
+    <!-- the logbook is always reachable here; its toolbar button is optional (Display > Toolbar) -->
+    <button (click)="openLogbook()" mat-stroked-button class="logbook-button">
+        <mat-icon>menu_book</mat-icon>
+        Logbook
+    </button>
     @if (
         currentTabIndex() === SettingsTab.Rowing &&
         data.rowerSettings.generalSettings.isRuntimeSettingsEnabled

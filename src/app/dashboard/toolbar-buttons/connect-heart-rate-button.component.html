@@ -9,9 +9,11 @@
             (click)="heartRateMonitorDiscovery()"
             mat-icon-button
         >
-            <mat-icon [class]="hrConnectionStatus().status === 'connecting' ? 'blink' : ''">{{
-                hrConnectionStatus().status === "disconnected" ? "favorite" : "ecg_heart"
-            }}</mat-icon>
+            <mat-icon
+                [class.dim]="hrConnectionStatus().status !== 'connected'"
+                [class]="hrConnectionStatus().status === 'connecting' ? 'blink' : ''"
+                >{{ hrConnectionStatus().status === "connected" ? "ecg_heart" : "favorite" }}</mat-icon
+            >
         </button>
     }
 }

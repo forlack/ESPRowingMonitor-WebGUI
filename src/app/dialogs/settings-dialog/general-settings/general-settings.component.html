@@ -153,6 +153,9 @@
     </form>
     <div class="erg-info flex-col">
         <span>Manufacturer: {{ deviceInfo().manufacturerName ?? "unknown" }} </span>
+        @if (isConnected() && batteryLevel() > 0) {
+            <span>Battery: {{ batteryLevel() }}%</span>
+        }
         @if (deviceInfo().modelNumber) {
             <span>Model: {{ deviceInfo().modelNumber }}</span>
         }

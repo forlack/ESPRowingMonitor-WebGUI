@@ -1,5 +1,5 @@
 import { DatePipe } from "@angular/common";
-import { ChangeDetectionStrategy, Component, DestroyRef, Signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Signal } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { MatIconButton } from "@angular/material/button";
 import { MatDialog } from "@angular/material/dialog";
@@ -10,12 +10,15 @@ import { combineLatest, interval, map, take } from "rxjs";
 
 import { BleServiceFlag, BleServiceNames } from "../../../common/ble.interfaces";
 import {
+    Config,
+    IDisplayGeneralConfig,
     IErgConnectionStatus,
     ILogbookDialogData,
     IRowerSettings,
     ISessionSummary,
     SessionState,
 } from "../../../common/common.interfaces";
+import { ConfigManagerService } from "../../../common/services/config-manager.service";
 import { DataRecorderService } from "../../../common/services/data-recorder.service";
 import { ErgConnectionService } from "../../../common/services/ergometer/erg-connection.service";
 import { ErgGenericDataService } from "../../../common/services/ergometer/erg-generic-data.service";
@@ -28,6 +31,9 @@ import { LogbookDialogComponent } from "../../dialogs/logbook-dialog/logbook-dia
 import { ConnectErgButtonComponent } from "../toolbar-buttons/connect-erg-button.component";
 import { ConnectHeartRateButtonComponent } from "../toolbar-buttons/connect-heart-rate-button.component";
 import { OpenSettingsButtonComponent } from "../toolbar-buttons/open-settings-button.component";
+
+// battery % at or below which the toolbar shows the (orange) battery icon in "When low" mode
+const LOW_BATTERY_LEVEL = 25;
 
 @Component({
     selector: "app-settings-bar",
@@ -65,6 +71,22 @@ export class SettingsBarComponent {
     );
 
     readonly sessionState: Signal<SessionState> = this.sessionManager.sessionState;
+
+    // settings > Display > Toolbar
+    readonly toolbarConfig: Signal<IDisplayGeneralConfig> = toSignal(
+        inject(ConfigManagerService).configChanged$.pipe(
+            map((config: Config): IDisplayGeneralConfig => config.display.general),
+        ),
+        { initialValue: inject(ConfigManagerService).getConfig().display.general },
+    );
+    readonly isBatteryLow: Signal<boolean> = computed(
+        (): boolean => this.batteryLevel() > 0 && this.batteryLevel() <= LOW_BATTERY_LEVEL,
+    );
+    readonly showBattery: Signal<boolean> = computed(
+        (): boolean =>
+            this.ergConnectionStatus().status === "connected" &&
+            (this.toolbarConfig().batteryIndicator === "always" || this.isBatteryLow()),
+    );
     readonly settings: Signal<IRowerSettings> = this.ergSettingsService.rowerSettings;
     readonly timeOfDay: Signal<number> = toSignal(interval(1000).pipe(map((): number => Date.now())), {
         initialValue: Date.now(),

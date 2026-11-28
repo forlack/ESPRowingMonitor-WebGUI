@@ -1,3 +1,8 @@
+// not connected: dimmed; connected: full toolbar colour
+.dim {
+    opacity: 0.45;
+}
+
 .blink {
     animation: blink 2s infinite both;
 }

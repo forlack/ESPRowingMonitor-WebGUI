@@ -22,6 +22,7 @@ import { startWith } from "rxjs";
 
 import {
     AveragingMode,
+    BatteryIndicatorMode,
     IDashboardLayoutConfig,
     IDisplayAveragingConfig,
     IDisplayLayoutConfig,
@@ -48,6 +49,9 @@ type DisplaySettingsFormGroup = FormGroup<{
     unitSystem: FormControl<UnitSystem>;
     theme: FormControl<ThemeMode>;
     tileHeader: FormControl<TileHeaderStyle>;
+    batteryIndicator: FormControl<BatteryIndicatorMode>;
+    showLapButton: FormControl<boolean>;
+    showLogbookButton: FormControl<boolean>;
     averagingMode: FormControl<AveragingMode>;
     averagingWindowSize: FormControl<number>;
 }>;
@@ -116,6 +120,9 @@ export class DisplaySettingsComponent {
             unitSystem: UnitSystem;
             theme: ThemeMode;
             tileHeader: TileHeaderStyle;
+            batteryIndicator: BatteryIndicatorMode;
+            showLapButton: boolean;
+            showLogbookButton: boolean;
             averagingMode: AveragingMode;
             averagingWindowSize: number;
         }>
@@ -136,6 +143,9 @@ export class DisplaySettingsComponent {
             unitSystem: [config.display.general.unitSystem],
             theme: [config.display.general.theme],
             tileHeader: [config.display.general.tileHeader],
+            batteryIndicator: [config.display.general.batteryIndicator],
+            showLapButton: [config.display.general.showLapButton],
+            showLogbookButton: [config.display.general.showLogbookButton],
             averagingMode: [config.display.averaging.mode],
             averagingWindowSize: [config.display.averaging.windowSize],
         });

@@ -1,14 +1,9 @@
 <mat-toolbar>
     <div class="flex-row items-center justify-center">
-        <div class="flex-row justify-center">
-            <mat-icon class="battery-level" matTooltipShowDelay="1000" [matTooltip]="batteryLevel() + '%'">{{
-                batteryLevel() | batteryLevel
-            }}</mat-icon>
-        </div>
-        <button matTooltipShowDelay="1000" matTooltip="Logbook" (click)="openLogbook()" mat-icon-button>
-            <mat-icon>sports_score</mat-icon>
-        </button>
-        <app-open-settings-button></app-open-settings-button>
+        <!-- connection status first: dim = not connected, white = connected -->
+        <app-connect-erg-button></app-connect-erg-button>
+        <app-connect-heart-rate-button></app-connect-heart-rate-button>
+        <span class="toolbar-spacer"></span>
         @if (sessionState() !== "running" && sessionState() !== "paused") {
             <button matTooltipShowDelay="1000" matTooltip="Start" (click)="startSession()" mat-icon-button>
                 <mat-icon>play_circle</mat-icon>
@@ -23,22 +18,39 @@
             <button matTooltipShowDelay="1000" matTooltip="Pause" (click)="pauseSession()" mat-icon-button>
                 <mat-icon>pause_circle</mat-icon>
             </button>
-            <button matTooltipShowDelay="1000" matTooltip="Lap" (click)="addLap()" mat-icon-button>
-                <mat-icon>laps</mat-icon>
-            </button>
+            @if (toolbarConfig().showLapButton) {
+                <button matTooltipShowDelay="1000" matTooltip="Lap" (click)="addLap()" mat-icon-button>
+                    <mat-icon>laps</mat-icon>
+                </button>
+            }
         }
         @if (sessionState() === "running" || sessionState() === "paused") {
             <button matTooltipShowDelay="1000" matTooltip="Stop" (click)="stopSession()" mat-icon-button>
                 <mat-icon>stop_circle</mat-icon>
             </button>
+        } @else {
+            <!-- logbook and settings only when no session is running, so a mid-row tap can't open a dialog -->
+            @if (toolbarConfig().showLogbookButton) {
+                <button
+                    matTooltipShowDelay="1000"
+                    matTooltip="Logbook"
+                    (click)="openLogbook()"
+                    mat-icon-button
+                >
+                    <mat-icon>menu_book</mat-icon>
+                </button>
+            }
+            <app-open-settings-button></app-open-settings-button>
         }
-        <app-connect-heart-rate-button></app-connect-heart-rate-button>
-        <app-connect-erg-button></app-connect-erg-button>
-        <span>{{
-            ergConnectionStatus().status !== "connected"
-                ? ""
-                : BleServiceNames[BleServiceFlag[settings().generalSettings.bleServiceFlag]]
-        }}</span>
+        @if (showBattery()) {
+            <mat-icon
+                class="battery-level"
+                [class.battery-low]="isBatteryLow()"
+                matTooltipShowDelay="1000"
+                [matTooltip]="batteryLevel() + '%'"
+                >{{ batteryLevel() | batteryLevel }}</mat-icon
+            >
+        }
     </div>
     <span class="time-of-day">
         {{ timeOfDay() | date: timeOfDayFormat }}

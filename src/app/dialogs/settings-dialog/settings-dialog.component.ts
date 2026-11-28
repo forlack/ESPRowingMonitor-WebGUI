@@ -5,6 +5,7 @@ import {
     Component,
     computed,
     Inject,
+    inject,
     Signal,
     signal,
     viewChild,
@@ -20,6 +21,7 @@ import {
     MatDialogRef,
     MatDialogTitle,
 } from "@angular/material/dialog";
+import { MatIcon } from "@angular/material/icon";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { MatTab, MatTabGroup } from "@angular/material/tabs";
 import { firstValueFrom, map, Observable, take } from "rxjs";
@@ -41,6 +43,7 @@ import {
     ExportProfileDialogComponent,
     ExportProfileDialogResult,
 } from "../export-profile-dialog/export-profile-dialog.component";
+import { LogbookLauncherService } from "../logbook-dialog/logbook-launcher.service";
 
 import { DisplaySettingsComponent } from "./display-settings/display-settings.component";
 import { GeneralSettingsComponent } from "./general-settings/general-settings.component";
@@ -71,6 +74,7 @@ enum SettingsTab {
         DisplaySettingsComponent,
         RowingSettingsComponent,
         AsyncPipe,
+        MatIcon,
     ],
 })
 export class SettingsDialogComponent {
@@ -104,6 +108,8 @@ export class SettingsDialogComponent {
     private readonly isRowingFormSaveable: WritableSignal<boolean> = signal<boolean>(true);
 
     private isSaving: boolean = false;
+
+    private readonly logbookLauncher: LogbookLauncherService = inject(LogbookLauncherService);
 
     constructor(
         private dialogRef: MatDialogRef<SettingsDialogComponent>,
@@ -160,6 +166,11 @@ export class SettingsDialogComponent {
         this.isRowingFormSaveable.set(
             isValid && (this.rowingSettings().getForm().dirty || this.rowingSettings().isProfileLoaded),
         );
+    }
+
+    openLogbook(): void {
+        this.dialogRef.close();
+        this.logbookLauncher.open();
     }
 
     async saveSettings(): Promise<void> {
@@ -367,6 +378,9 @@ export class SettingsDialogComponent {
                     unitSystem: formValue.unitSystem,
                     theme: formValue.theme,
                     tileHeader: formValue.tileHeader,
+                    batteryIndicator: formValue.batteryIndicator,
+                    showLapButton: formValue.showLapButton,
+                    showLogbookButton: formValue.showLogbookButton,
                 },
                 forceCurve: {
                     showPeakForceInTitle: formValue.showPeakForceInTitle,

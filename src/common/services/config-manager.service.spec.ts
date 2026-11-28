@@ -653,7 +653,14 @@ describe("ConfigManagerService", (): void => {
             configManagerService = TestBed.inject(ConfigManagerService);
 
             configManagerService.setGroup("display", {
-                general: { unitSystem: "imperial", theme: "dark", tileHeader: "text" },
+                general: {
+                    unitSystem: "imperial",
+                    theme: "dark",
+                    tileHeader: "text",
+                    batteryIndicator: "low",
+                    showLapButton: false,
+                    showLogbookButton: false,
+                },
             });
 
             expect(setItemSpy).toHaveBeenCalledWith(

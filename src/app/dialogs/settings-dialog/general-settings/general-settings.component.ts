@@ -4,13 +4,14 @@ import {
     Component,
     computed,
     effect,
+    inject,
     input,
     InputSignal,
     OnInit,
     output,
     OutputEmitterRef,
-    signal,
     Signal,
+    signal,
     WritableSignal,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
@@ -51,6 +52,7 @@ import {
 } from "../../../../common/common.interfaces";
 import { versionInfo } from "../../../../common/data/version";
 import { ConfigManagerService } from "../../../../common/services/config-manager.service";
+import { ErgGenericDataService } from "../../../../common/services/ergometer/erg-generic-data.service";
 import { FirmwareUpdateManagerService } from "../../../../common/services/ergometer/firmware-update-manager.service";
 import { EnumToArrayPipe } from "../../../../common/utils/enum-to-array.pipe";
 import { getValidationErrors } from "../../../../common/utils/utility.functions";
@@ -105,6 +107,12 @@ export class GeneralSettingsComponent implements OnInit {
 
     readonly rowerSettings: InputSignal<IRowerSettings> = input.required<IRowerSettings>();
     readonly deviceInfo: InputSignal<IDeviceInformation> = input.required<IDeviceInformation>();
+    readonly batteryLevel: Signal<number> = toSignal(
+        inject(ErgGenericDataService).streamMonitorBatteryLevel$(),
+        {
+            initialValue: 0,
+        },
+    );
     readonly isSupportedDevice: Signal<boolean> = computed((): boolean => {
         const hardwareRevision = this.deviceInfo().hardwareRevision;
 

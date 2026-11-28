@@ -6,3 +6,12 @@ h4 {
 .export-profile-button {
     margin-right: auto;
 }
+
+// sits at the left of the action row; pushes Save/Cancel right
+.logbook-button {
+    margin-right: auto;
+
+    mat-icon {
+        margin-right: 4px;
+    }
+}

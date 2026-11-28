@@ -10,6 +10,15 @@
 
 mat-icon.battery-level {
     padding: 0px 8px;
+
+    &.battery-low {
+        color: #ffb74d;
+    }
+}
+
+// small fixed gap between the connection icons and the session buttons
+.toolbar-spacer {
+    width: 8px;
 }
 
 mat-toolbar {

@@ -17,6 +17,7 @@
 - **Text tile labels** (DISTANCE, PACE, …) replace the icons by default; _Settings → Display → Tile labels_ switches back to icons.
 - **Pace** is drawn in the accent colour. Drag Factor, Drive Time and Recovery Time use smaller, lighter numbers so the main metrics stand out.
 - **Compact menu bar** (48 px), inset and rounded like the tiles. One spacing value is used for the bar, the screen edges and the gaps between tiles, so they always match. Tiles and the menu bar have 8 px rounded corners.
+- **Simpler toolbar.** Left: the rower and heart-rate Bluetooth icons (dim when not connected, white when connected); no BLE mode label. While rowing only Pause and Stop show; when stopped, Start and Settings. Lap button hidden by default, battery icon only when low (≤ 25 %, in orange); both are options under _Settings → Display → Toolbar_, along with an optional Logbook button. The Logbook (now a book icon) is always available from the Settings dialog, and the rower's battery % is shown in _Settings → General_.
 - **Clock** is bigger and right-aligned, and stays visible on phones down to 340 px wide (upstream hides it below 400 px).
 - **Force curve** title and peak value are larger (about 1.5× the tile labels), and PEAK is drawn in the main text colour.
 
@@ -27,7 +28,6 @@
 - **Averaging bug fixes:** the first stroke after a start or pause is no longer averaged together with the "stopped" zero reading, which roughly halved it, e.g. 8 spm on the first pull. That first stroke's rate, which is measured across the rest period, is also ignored.
 - **Drag factor** shown in thousands (17.8K); drive and recovery times to one decimal (1.0 / 1.8 sec).
 - **Tile names:** _Timer_ → _Elapsed Time_; _Dist / Stroke_ → _Dist/Stroke_, with unit `m` (was `m/stk`) and a rower-between-arrows icon.
-- **BLE mode** FTMS is shown as _Rower_ in the toolbar.
 - **Peak Force** tile rounds to whole newtons (upstream shows the raw value, e.g. 441.8092956542969).
 
 ---

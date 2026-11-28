@@ -29,6 +29,25 @@
             </mat-button-toggle-group>
         </div>
         <mat-divider></mat-divider>
+        <h4>Toolbar</h4>
+        <div class="general-container">
+            <label>Battery icon:</label>
+            <mat-button-toggle-group formControlName="batteryIndicator" hideSingleSelectionIndicator>
+                <mat-button-toggle value="low">When low</mat-button-toggle>
+                <mat-button-toggle value="always">Always</mat-button-toggle>
+            </mat-button-toggle-group>
+            <label>Lap button:</label>
+            <mat-button-toggle-group formControlName="showLapButton" hideSingleSelectionIndicator>
+                <mat-button-toggle [value]="false">Hide</mat-button-toggle>
+                <mat-button-toggle [value]="true">Show</mat-button-toggle>
+            </mat-button-toggle-group>
+            <label>Logbook button:</label>
+            <mat-button-toggle-group formControlName="showLogbookButton" hideSingleSelectionIndicator>
+                <mat-button-toggle [value]="false">Hide</mat-button-toggle>
+                <mat-button-toggle [value]="true">Show</mat-button-toggle>
+            </mat-button-toggle-group>
+        </div>
+        <mat-divider></mat-divider>
         <h4>Metrics Averaging</h4>
         <div class="general-container">
             <label>Mode:</label>
