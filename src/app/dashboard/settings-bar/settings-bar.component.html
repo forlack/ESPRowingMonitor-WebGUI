@@ -1,9 +1,31 @@
 <mat-toolbar>
     <div class="flex-row items-center justify-center">
-        <!-- connection status first: dim = not connected, white = connected -->
+        <!-- connection status first (dim = not connected, white = connected), session controls last -->
         <app-connect-erg-button></app-connect-erg-button>
         <app-connect-heart-rate-button></app-connect-heart-rate-button>
-        <span class="toolbar-spacer"></span>
+        @if (sessionState() !== "running" && sessionState() !== "paused") {
+            <!-- logbook and settings only when no session is running, so a mid-row tap can't open a dialog -->
+            @if (toolbarConfig().showLogbookButton) {
+                <button
+                    matTooltipShowDelay="1000"
+                    matTooltip="Logbook"
+                    (click)="openLogbook()"
+                    mat-icon-button
+                >
+                    <mat-icon>menu_book</mat-icon>
+                </button>
+            }
+            <app-open-settings-button></app-open-settings-button>
+        }
+        @if (showBattery()) {
+            <mat-icon
+                class="battery-level"
+                [class.battery-low]="isBatteryLow()"
+                matTooltipShowDelay="1000"
+                [matTooltip]="batteryLevel() + '%'"
+                >{{ batteryLevel() | batteryLevel }}</mat-icon
+            >
+        }
         @if (sessionState() !== "running" && sessionState() !== "paused") {
             <button matTooltipShowDelay="1000" matTooltip="Start" (click)="startSession()" mat-icon-button>
                 <mat-icon>play_circle</mat-icon>
@@ -28,28 +50,6 @@
             <button matTooltipShowDelay="1000" matTooltip="Stop" (click)="stopSession()" mat-icon-button>
                 <mat-icon>stop_circle</mat-icon>
             </button>
-        } @else {
-            <!-- logbook and settings only when no session is running, so a mid-row tap can't open a dialog -->
-            @if (toolbarConfig().showLogbookButton) {
-                <button
-                    matTooltipShowDelay="1000"
-                    matTooltip="Logbook"
-                    (click)="openLogbook()"
-                    mat-icon-button
-                >
-                    <mat-icon>menu_book</mat-icon>
-                </button>
-            }
-            <app-open-settings-button></app-open-settings-button>
-        }
-        @if (showBattery()) {
-            <mat-icon
-                class="battery-level"
-                [class.battery-low]="isBatteryLow()"
-                matTooltipShowDelay="1000"
-                [matTooltip]="batteryLevel() + '%'"
-                >{{ batteryLevel() | batteryLevel }}</mat-icon
-            >
         }
     </div>
     <span class="time-of-day">
