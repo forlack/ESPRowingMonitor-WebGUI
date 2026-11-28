@@ -18,7 +18,7 @@ import { MetricsService } from "../../../common/services/metrics.service";
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [MatIcon, MatTooltip, MatIconButton],
     host: {
-        "[style.display]": "this.heartRateMonitorMode() === 'off' ? 'contents' : 'block'",
+        "[style.display]": "this.heartRateMonitorMode() === 'off' ? 'contents' : 'flex'",
     },
 })
 export class ConnectHeartRateButtonComponent {

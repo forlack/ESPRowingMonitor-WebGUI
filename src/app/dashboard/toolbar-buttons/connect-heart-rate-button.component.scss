@@ -1,3 +1,9 @@
+// sit on the toolbar's centre line like the plain icon buttons (no inline-block baseline gap)
+:host {
+    display: flex;
+    align-items: center;
+}
+
 // not connected: dimmed; connected: full toolbar colour
 .dim {
     opacity: 0.45;

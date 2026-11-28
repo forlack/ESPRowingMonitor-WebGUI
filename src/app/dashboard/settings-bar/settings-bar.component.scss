@@ -18,7 +18,7 @@ mat-icon.battery-level {
 
 // small fixed gap between the connection icons and the session buttons
 .toolbar-spacer {
-    width: 8px;
+    width: 12px;
 }
 
 mat-toolbar {
@@ -38,21 +38,22 @@ mat-toolbar {
         )
     );
 
-    > div:first-child {
-        margin-left: -16px;
-    }
+    // equal insets: first icon glyph and the clock text both sit 8px from the bar's edges
+    padding: 0 8px 0 0;
 
-    > div {
-        > *:not(span) {
-            @include flex-layout.gt-xs {
-                margin: 0px 8px;
-            }
+    // one row of 40px buttons, all centred on the same line (component-wrapped buttons included)
+    > div:first-child {
+        display: flex;
+        align-items: center;
+
+        > * {
+            display: flex;
+            align-items: center;
         }
     }
 
     > .time-of-day {
         justify-self: end;
-        padding-right: 8px;
         font-size: 1.5em;
         font-weight: 500;
         font-variant-numeric: tabular-nums;
@@ -65,6 +66,7 @@ mat-toolbar {
 
     > .title {
         justify-self: self-end;
+        padding-left: 16px;
 
         @include flex-layout.xs {
             display: none;

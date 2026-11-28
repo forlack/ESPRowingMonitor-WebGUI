@@ -1,0 +1,5 @@
+// sit on the toolbar's centre line like the plain icon buttons (no inline-block baseline gap)
+:host {
+    display: flex;
+    align-items: center;
+}
