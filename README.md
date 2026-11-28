@@ -13,10 +13,10 @@
 ### Look and layout
 
 - **Dark theme** by default, with a Light option under _Settings → Display → Theme_. It switches instantly, and the force curve colours follow it. The settings dialog is readable in dark mode too (the Display tab labels used to be hard-coded black).
-- **Bigger, auto-fitting numbers.** Values are larger and bold, with fixed-width digits so they don't jiggle. Long values (10,000 m, 1:23:45, 12,345 strokes) shrink just enough to fit their tile, and every value in a row stays on the same line.
+- **Bigger, auto-fitting numbers.** Values are larger and bold, with fixed-width digits so they don't jiggle. Long values (10,000 m, 1:23:45, 12,345 strokes) shrink just enough to fit their tile, and labels, values and units line up across each row in both text and icon mode, whatever mix of tiles you put together.
 - **Text tile labels** (DISTANCE, PACE, …) replace the icons by default; _Settings → Display → Tile labels_ switches back to icons.
 - **Pace** is drawn in the accent colour. Drag Factor, Drive Time and Recovery Time use smaller, lighter numbers so the main metrics stand out.
-- **Compact menu bar** (48 px), inset and rounded like the tiles. One spacing value is used for the bar, the screen edges and the gaps between tiles, so they always match. Tiles have 4 px rounded corners.
+- **Compact menu bar** (48 px), inset and rounded like the tiles. One spacing value is used for the bar, the screen edges and the gaps between tiles, so they always match. Tiles and the menu bar have 8 px rounded corners.
 - **Clock** is bigger and right-aligned, and stays visible on phones down to 340 px wide (upstream hides it below 400 px).
 - **Force curve** title and peak value are larger (about 1.5× the tile labels), and PEAK is drawn in the main text colour.
 
@@ -28,6 +28,7 @@
 - **Drag factor** shown in thousands (17.8K); drive and recovery times to one decimal (1.0 / 1.8 sec).
 - **Renamed tiles:** _Timer_ → _Elapsed Time_; _Dist / Stroke_ → _Stroke Length_, with unit `m` and a rower-between-arrows icon.
 - **BLE mode** FTMS is shown as _Rower_ in the toolbar.
+- **Peak Force** tile rounds to whole newtons (upstream shows the raw value, e.g. 441.8092956542969).
 
 ---
 
