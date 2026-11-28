@@ -5,22 +5,25 @@
 >
     <ng-content></ng-content>
     <div class="flex-col justify-center metric">
-        @if (showIcon()) {
-            <span
-                class="icon-stack"
-                matTooltipPosition="above"
-                matTooltipShowDelay="1000"
-                [matTooltip]="title() ?? ''"
-            >
-                @for (glyph of iconGlyphs(); track $index) {
-                    <mat-icon [class.side-icon]="iconGlyphs().length === 3 && $index !== 1">{{
-                        glyph
-                    }}</mat-icon>
-                }
-            </span>
-        } @else if (title()) {
-            <span class="title">{{ title() }}</span>
-        }
+        <!-- fixed-height header (icon or text label) so values line up across a row in either mode -->
+        <div class="header">
+            @if (showIcon()) {
+                <span
+                    class="icon-stack"
+                    matTooltipPosition="above"
+                    matTooltipShowDelay="1000"
+                    [matTooltip]="title() ?? ''"
+                >
+                    @for (glyph of iconGlyphs(); track $index) {
+                        <mat-icon [class.side-icon]="iconGlyphs().length === 3 && $index !== 1">{{
+                            glyph
+                        }}</mat-icon>
+                    }
+                </span>
+            } @else if (title()) {
+                <span class="title">{{ title() }}</span>
+            }
+        </div>
         <div class="value" [style.--metric-value-em]="valueWidthEm()">
             <span>{{ value() }}</span>
         </div>

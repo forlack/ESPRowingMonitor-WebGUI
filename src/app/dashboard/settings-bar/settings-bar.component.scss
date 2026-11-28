@@ -16,7 +16,7 @@ mat-toolbar {
     // inset by the tile gap and rounded like the tiles, so the bar reads as part of the same grid
     margin: var(--tile-gap, 4px) var(--tile-gap, 4px) 0;
     width: auto;
-    border-radius: 4px;
+    border-radius: 8px;
     display: grid;
     align-items: center;
     justify-content: center;

@@ -12,11 +12,14 @@ mat-card {
     }
 
     // secondary tiles keep the normal background; only their numbers are quieter
+    // the number is smaller but its line keeps full height, so labels and units still line up
+    // with big-number tiles in the same row
     &.secondary {
+        --metric-variant-scale: 0.7;
+
         .value {
             font-weight: 500;
             color: var(--rower-text-secondary);
-            font-size: 0.7em;
         }
     }
 }
@@ -31,6 +34,14 @@ mat-card {
     @container (min-aspect-ratio: 2/1) {
         font-size: clamp(1.2rem, min(26cqi, 55cqh), 30rem);
     }
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    // tall enough for an icon; a text label is centred in the same space
+    height: max(20px, 0.52em);
 }
 
 .icon-stack {
@@ -76,7 +87,10 @@ mat-icon {
 
     > span {
         // auto-fit: never wider than ~84% of the tile (cqi = tile width)
-        font-size: min(var(--metric-value-font-size, 1em), calc(84cqi / var(--metric-value-em, 3)));
+        font-size: min(
+            calc(var(--metric-variant-scale, 1) * var(--metric-value-font-size, 1em)),
+            calc(84cqi / var(--metric-value-em, 3))
+        );
     }
 }
 
