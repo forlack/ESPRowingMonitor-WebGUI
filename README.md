@@ -1,5 +1,36 @@
 # ESP Rowing Monitor WebGUI
 
+> [!NOTE]
+> **This is a personal fork** of [Abasz/ESPRowingMonitor-WebGUI](https://github.com/Abasz/ESPRowingMonitor-WebGUI), hosted at **<https://forlack.github.io/ESPRowingMonitor-WebGUI/>**. It works with stock [ESP Rowing Monitor](https://github.com/Abasz/ESPRowingMonitor) firmware; the only differences are in the web app, listed below. The rest of this README is the upstream documentation.
+
+## Changes in this fork
+
+<p>
+<img src="docs/imgs/fork-dashboard-dark.png" alt="Dashboard, dark theme" width="260">
+<img src="docs/imgs/fork-dashboard-light.png" alt="Dashboard, light theme" width="260">
+</p>
+
+### Look and layout
+
+- **Dark theme** by default, with a Light option under _Settings → Display → Theme_. It switches instantly, and the force curve colours follow it. The settings dialog is readable in dark mode too (the Display tab labels used to be hard-coded black).
+- **Bigger, auto-fitting numbers.** Values are larger and bold, with fixed-width digits so they don't jiggle. Long values (10,000 m, 1:23:45, 12,345 strokes) shrink just enough to fit their tile, and every value in a row stays on the same line.
+- **Text tile labels** (DISTANCE, PACE, …) replace the icons by default; _Settings → Display → Tile labels_ switches back to icons.
+- **Pace** is drawn in the accent colour. Drag Factor, Drive Time and Recovery Time use smaller, lighter numbers so the main metrics stand out.
+- **Compact menu bar** (48 px), inset and rounded like the tiles. One spacing value is used for the bar, the screen edges and the gaps between tiles, so they always match. Tiles have 4 px rounded corners.
+- **Clock** is bigger and right-aligned, and stays visible on phones down to 340 px wide (upstream hides it below 400 px).
+- **Force curve** title and peak value are larger (about 1.5× the tile labels), and PEAK is drawn in the main text colour.
+
+### Metrics and wording
+
+- **12-hour clock** (5:47 PM) for locales that use it, such as en-US; 24-hour locales are unchanged. Sent upstream as [PR #9](https://github.com/Abasz/ESPRowingMonitor-WebGUI/pull/9).
+- **Weighted averaging:** the newest stroke counts most (with a window of 3, weights are 3:2:1). The default is now _Performance_, window 3, so pace, power and stroke rate are smoothed out of the box.
+- **Averaging bug fixes:** the first stroke after a start or pause is no longer averaged together with the "stopped" zero reading, which roughly halved it, e.g. 8 spm on the first pull. That first stroke's rate, which is measured across the rest period, is also ignored.
+- **Drag factor** shown in thousands (17.8K); drive and recovery times to one decimal (1.0 / 1.8 sec).
+- **Renamed tiles:** _Timer_ → _Elapsed Time_; _Dist / Stroke_ → _Stroke Length_, with unit `m` and a rower-between-arrows icon.
+- **BLE mode** FTMS is shown as _Rower_ in the toolbar.
+
+---
+
 ESP Rowing Monitor WebGUI is an installable Progressive Web App for [ESP Rowing Monitor](https://github.com/Abasz/ESPRowingMonitor). It provides the live dashboard, device settings, logbook, session analysis, firmware update flow, and export/import tools in a browser-based UI.
 
 The recommended way to use the app is the hosted PWA on [GitHub Pages](https://abasz.github.io/ESPRowingMonitor-WebGUI). Hosting the GUI on HTTPS avoids the secure-context problems that affect browser APIs such as Web Bluetooth and WebUSB, and it allows the app to update independently from the firmware.
