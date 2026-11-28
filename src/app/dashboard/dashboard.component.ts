@@ -48,6 +48,16 @@ type AverageableMetricKey = Exclude<
     "distance" | "strokeCount" | "handleForces" | "totalWork" | "powerBalance"
 >;
 
+interface IAveragingEntry {
+    metrics: ICalculatedMetrics;
+    isStrokeRateValid: boolean;
+}
+
+interface IAveragingState {
+    buffer: Array<IAveragingEntry>;
+    current: ICalculatedMetrics;
+}
+
 const PERFORMANCE_METRIC_KEYS: ReadonlyArray<AverageableMetricKey> = [
     "speed",
     "avgStrokePower",
@@ -211,36 +221,42 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
         this.rowingData = toSignal(
             this.sessionManager.sessionMetrics$.pipe(
                 scan(
-                    (
-                        buffer: Array<ICalculatedMetrics>,
-                        current: ICalculatedMetrics,
-                    ): Array<ICalculatedMetrics> => {
+                    (state: IAveragingState, current: ICalculatedMetrics): IAveragingState => {
+                        const buffer = state.buffer;
                         const { mode, windowSize }: { mode: AveragingMode; windowSize: number } =
                             this.displayConfig().averaging;
 
+                        // stopped (or averaging off): start over so the zero entry is not averaged into the next stroke
                         if (mode === "off" || current.strokeRate === 0) {
-                            return [current];
+                            return { buffer: [], current };
                         }
 
                         const last = buffer[buffer.length - 1];
 
-                        if (last !== undefined && last.strokeCount === current.strokeCount) {
-                            return [...buffer.slice(0, -1), current];
+                        if (last !== undefined && last.metrics.strokeCount === current.strokeCount) {
+                            return {
+                                buffer: [...buffer.slice(0, -1), { ...last, metrics: current }],
+                                current,
+                            };
                         }
 
-                        const updated = [...buffer, current];
+                        // the first stroke after a start or pause has a stroke rate measured across the rest period
+                        const updated = [
+                            ...buffer,
+                            { metrics: current, isStrokeRateValid: buffer.length > 0 },
+                        ];
 
                         while (updated.length > windowSize) {
                             updated.shift();
                         }
 
-                        return updated;
+                        return { buffer: updated, current };
                     },
-                    [] as Array<ICalculatedMetrics>,
+                    { buffer: [], current: ZERO_METRICS } as IAveragingState,
                 ),
-                map((buffer: Array<ICalculatedMetrics>): ICalculatedMetrics => {
-                    if (buffer.length <= 1) {
-                        return buffer[buffer.length - 1];
+                map(({ buffer, current }: IAveragingState): ICalculatedMetrics => {
+                    if (buffer.length === 0) {
+                        return current;
                     }
 
                     const mode = this.displayConfig().averaging.mode;
@@ -336,20 +352,37 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
         return typeof (screen?.orientation as ScreenOrientationWithLock | undefined)?.lock === "function";
     }
 
+    /**
+     * Linearly weighted moving average: with N entries the newest counts N times, the oldest once,
+     * so the display follows changes quickly while still smoothing stroke-to-stroke jitter.
+     * Stroke rate skips entries whose rate is not trustworthy (first stroke after a rest).
+     */
     private static averageMetrics(
-        buffer: ReadonlyArray<ICalculatedMetrics>,
+        buffer: ReadonlyArray<IAveragingEntry>,
         keys: ReadonlyArray<AverageableMetricKey>,
     ): ICalculatedMetrics {
         const latest = buffer[buffer.length - 1];
-        const count = buffer.length;
+
+        const weightedAverage = (key: AverageableMetricKey): number => {
+            let sum = 0;
+            let weightSum = 0;
+            buffer.forEach((entry: IAveragingEntry, index: number): void => {
+                if (key === "strokeRate" && !entry.isStrokeRateValid) {
+                    return;
+                }
+                sum += entry.metrics[key] * (index + 1);
+                weightSum += index + 1;
+            });
+
+            return weightSum === 0 ? 0 : sum / weightSum;
+        };
 
         return {
-            ...latest,
+            ...latest.metrics,
             ...Object.fromEntries(
                 keys.map((key: AverageableMetricKey): [AverageableMetricKey, number] => [
                     key,
-                    buffer.reduce((sum: number, entry: ICalculatedMetrics): number => sum + entry[key], 0) /
-                        count,
+                    weightedAverage(key),
                 ]),
             ),
         } as ICalculatedMetrics;
