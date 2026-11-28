@@ -340,7 +340,7 @@ describe("SettingsBarComponent", (): void => {
             const timeSpan = fixture.nativeElement.querySelector(".time-of-day");
             expect(timeSpan).toBeTruthy();
 
-            const expectedTime = datePipe.transform(Date.now(), "HH:mm");
+            const expectedTime = datePipe.transform(Date.now(), component.timeOfDayFormat);
             expect(timeSpan.textContent.trim()).toContain(expectedTime);
         });
 

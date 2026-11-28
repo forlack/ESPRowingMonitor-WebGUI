@@ -69,6 +69,11 @@ export class SettingsBarComponent {
     readonly timeOfDay: Signal<number> = toSignal(interval(1000).pipe(map((): number => Date.now())), {
         initialValue: Date.now(),
     });
+    // follow the browser locale: 12-hour (e.g. 5:47 PM) where that is the convention, 24-hour elsewhere
+    readonly timeOfDayFormat: string =
+        new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12 === true
+            ? "h:mm a"
+            : "HH:mm";
 
     constructor(
         private sessionManager: SessionManagerService,
