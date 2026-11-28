@@ -4,7 +4,7 @@
 
 :host {
     @media (max-height: 399px) {
-        --mat-toolbar-standard-height: 56px;
+        --mat-toolbar-standard-height: 48px;
     }
 }
 
@@ -13,6 +13,10 @@ mat-icon.battery-level {
 }
 
 mat-toolbar {
+    // inset by the tile gap and rounded like the tiles, so the bar reads as part of the same grid
+    margin: var(--tile-gap, 4px) var(--tile-gap, 4px) 0;
+    width: auto;
+    border-radius: 4px;
     display: grid;
     align-items: center;
     justify-content: center;
@@ -38,9 +42,14 @@ mat-toolbar {
     }
 
     > .time-of-day {
-        justify-self: center;
+        justify-self: end;
+        padding-right: 8px;
+        font-size: 1.5em;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
 
-        @media (max-width: 399px) {
+        // only drop the clock on very narrow screens (was 399px, which hid it on most phones)
+        @media (max-width: 339px) {
             display: none;
         }
     }

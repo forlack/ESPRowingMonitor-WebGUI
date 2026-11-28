@@ -1,7 +1,7 @@
+import { DecimalPipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, input, InputSignal } from "@angular/core";
 
 import { ICalculatedMetrics } from "../../../common/common.interfaces";
-import { RoundNumberPipe } from "../../../common/utils/round-number.pipe";
 import { MetricComponent } from "../metric/metric.component";
 
 @Component({
@@ -10,12 +10,17 @@ import { MetricComponent } from "../metric/metric.component";
         <app-metric
             [title]="label()"
             [icon]="icon()"
-            [value]="rowingData().driveDuration | roundNumber: 2"
+            variant="secondary"
+            [value]="
+                rowingData().driveDuration > 0
+                    ? ((rowingData().driveDuration | number: '1.1-1') ?? '--')
+                    : '--'
+            "
             unit="sec"
         ></app-metric>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [MetricComponent, RoundNumberPipe],
+    imports: [MetricComponent, DecimalPipe],
 })
 export class DriveTileComponent {
     readonly label: InputSignal<string> = input.required<string>();

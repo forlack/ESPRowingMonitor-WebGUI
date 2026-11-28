@@ -886,7 +886,7 @@ describe("DashboardComponent", (): void => {
 
             expect(Object.keys(inputs ?? {}).sort()).toEqual(["elapseTime", "icon", "label"]);
             expect(inputs?.elapseTime).toBe(component.elapseTime());
-            expect(inputs?.label).toBe("Timer");
+            expect(inputs?.label).toBe("Elapsed Time");
             expect(inputs?.icon).toBe("timer");
         });
 

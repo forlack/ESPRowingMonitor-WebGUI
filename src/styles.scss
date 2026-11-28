@@ -9,7 +9,7 @@ html {
             color: (
                 primary: theme.$primary-palette,
                 tertiary: theme.$tertiary-palette,
-                theme-type: light,
+                theme-type: color-scheme,
             ),
             typography: Roboto,
             density: 0,
@@ -30,10 +30,35 @@ html {
     );
     @include mat.toolbar-overrides(
         (
-            container-background-color: var(--mat-sys-primary),
-            container-text-color: white,
+            container-background-color: light-dark(#00639b, #222c35),
+            container-text-color: light-dark(#ffffff, #eef3f8),
+            // compact bar: 48px fits the icon buttons' touch targets
+            standard-height: 48px,
+            mobile-height: 48px,
         )
     );
+    @include mat.dialog-overrides(
+        (
+            container-color: light-dark(#ffffff, #182027),
+        )
+    );
+    @include mat.card-overrides(
+        (
+            elevated-container-color: light-dark(#ffffff, #182027),
+            elevated-container-elevation: none,
+            elevated-container-shape: 4px,
+        )
+    );
+
+    // rowing dashboard palette (light / dark), switched via color-scheme from Settings > Display > Theme
+    color-scheme: dark;
+    --rower-bg: light-dark(#f7f9ff, #0d1114);
+    --rower-text: light-dark(#1a1c1e, #eef3f8);
+    --rower-text-dim: light-dark(#42474e, #9fb0c0);
+    --rower-accent: light-dark(#00639b, #97cbff);
+    --rower-text-secondary: light-dark(#2c3036, #d5dee7);
+    --mat-sys-surface: var(--rower-bg);
+    --mat-sys-background: var(--rower-bg);
 }
 
 html,
@@ -41,6 +66,8 @@ body {
     height: 100vh;
     margin: 0px;
     font-family: Roboto, "Helvetica Neue", sans-serif;
+    background: var(--rower-bg);
+    color: var(--rower-text);
 
     app-root {
         font-size: calc(16px + (50 - 16) * ((100vw - 300px) / (1920 - 300)));

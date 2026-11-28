@@ -1,18 +1,30 @@
-<mat-card class="justify-center">
+<mat-card
+    class="justify-center"
+    [class.highlight]="variant() === 'highlight'"
+    [class.secondary]="variant() === 'secondary'"
+>
     <ng-content></ng-content>
     <div class="flex-col justify-center metric">
-        @if (icon() === undefined) {
-            <span class="title">
-                {{ title() }}
+        @if (showIcon()) {
+            <span
+                class="icon-stack"
+                matTooltipPosition="above"
+                matTooltipShowDelay="1000"
+                [matTooltip]="title() ?? ''"
+            >
+                @for (glyph of iconGlyphs(); track $index) {
+                    <mat-icon [class.side-icon]="iconGlyphs().length === 3 && $index !== 1">{{
+                        glyph
+                    }}</mat-icon>
+                }
             </span>
+        } @else if (title()) {
+            <span class="title">{{ title() }}</span>
         }
-        @if (icon()) {
-            <mat-icon matTooltipPosition="above" matTooltipShowDelay="1000" [matTooltip]="title() ?? ''">{{
-                icon()
-            }}</mat-icon>
-        }
-        <div class="value">
-            <span> {{ value() }} </span> <span class="unit"> {{ unit() }} </span>
+        <div class="value" [style.--metric-value-em]="valueWidthEm()">
+            <span>{{ value() }}</span>
         </div>
+        <!-- always reserve the unit line so values line up across a row, with or without a unit -->
+        <span class="unit">{{ unitText() }}</span>
     </div>
 </mat-card>

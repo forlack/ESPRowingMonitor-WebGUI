@@ -4,9 +4,10 @@ import { MatIconRegistry } from "@angular/material/icon";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { RouterOutlet } from "@angular/router";
 import { SwUpdate, VersionEvent, VersionReadyEvent } from "@angular/service-worker";
-import { filter, Observable, switchMap, timer } from "rxjs";
+import { filter, map, Observable, startWith, switchMap, timer } from "rxjs";
 
-import { IErgConnectionStatus } from "../common/common.interfaces";
+import { Config, IErgConnectionStatus, ThemeMode } from "../common/common.interfaces";
+import { ConfigManagerService } from "../common/services/config-manager.service";
 import { ErgConnectionService } from "../common/services/ergometer/erg-connection.service";
 import { ErgGenericDataService } from "../common/services/ergometer/erg-generic-data.service";
 import { FirmwareUpdateManagerService } from "../common/services/ergometer/firmware-update-manager.service";
@@ -28,8 +29,23 @@ export class AppComponent implements AfterViewInit {
         private ergConnectionService: ErgConnectionService,
         private ergGenericDataService: ErgGenericDataService,
         private firmwareUpdateManager: FirmwareUpdateManagerService,
+        private configManager: ConfigManagerService,
     ) {
         this.matIconReg.setDefaultFontSetClass("material-symbols-sharp");
+
+        // theme setting (Settings > Display > Theme): styles.scss resolves its light-dark() colours from color-scheme
+        this.configManager.configChanged$
+            .pipe(
+                map((config: Config): ThemeMode => config.display.general.theme),
+                startWith(this.configManager.getConfig().display.general.theme),
+                takeUntilDestroyed(),
+            )
+            .subscribe((theme: ThemeMode): void => {
+                document.documentElement.style.colorScheme = theme;
+                document
+                    .querySelector('meta[name="theme-color"]')
+                    ?.setAttribute("content", theme === "dark" ? "#141b21" : "#00639b");
+            });
 
         this.ergConnectionService
             .connectionStatus$()

@@ -363,7 +363,11 @@ export class SettingsDialogComponent {
             const formValue = displaySettingsForm.getRawValue();
 
             this.configManager.setGroup("display", {
-                general: { unitSystem: formValue.unitSystem },
+                general: {
+                    unitSystem: formValue.unitSystem,
+                    theme: formValue.theme,
+                    tileHeader: formValue.tileHeader,
+                },
                 forceCurve: {
                     showPeakForceInTitle: formValue.showPeakForceInTitle,
                     showGridLines: formValue.showGridLines,

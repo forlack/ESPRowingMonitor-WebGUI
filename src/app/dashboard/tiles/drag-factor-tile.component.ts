@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, InputSignal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, input, InputSignal, Signal } from "@angular/core";
 
 import { ICalculatedMetrics } from "../../../common/common.interfaces";
-import { RoundNumberPipe } from "../../../common/utils/round-number.pipe";
 import { MetricComponent } from "../metric/metric.component";
 
 @Component({
@@ -10,14 +9,22 @@ import { MetricComponent } from "../metric/metric.component";
         <app-metric
             [title]="label()"
             [icon]="icon()"
-            [value]="rowingData().dragFactor | roundNumber"
+            variant="secondary"
+            [value]="dragFactorK()"
         ></app-metric>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [MetricComponent, RoundNumberPipe],
+    imports: [MetricComponent],
 })
 export class DragFactorTileComponent {
     readonly label: InputSignal<string> = input.required<string>();
     readonly icon: InputSignal<string | undefined> = input<string | undefined>();
     readonly rowingData: InputSignal<ICalculatedMetrics> = input.required<ICalculatedMetrics>();
+
+    // show thousands with one decimal (17754 -> 17.8K) so the tile reads at a glance
+    readonly dragFactorK: Signal<string> = computed((): string => {
+        const dragFactor = this.rowingData().dragFactor;
+
+        return dragFactor > 0 ? `${(dragFactor / 1000).toFixed(1)}K` : "--";
+    });
 }

@@ -86,8 +86,14 @@ export interface IGeneralConfig {
     intervalsIcu: IIntervalsIcuConfig;
 }
 
+export type ThemeMode = "dark" | "light";
+
+export type TileHeaderStyle = "text" | "icon";
+
 export interface IDisplayGeneralConfig {
     unitSystem: UnitSystem;
+    theme: ThemeMode;
+    tileHeader: TileHeaderStyle;
 }
 
 /**
@@ -150,6 +156,8 @@ export class Config {
     display: IDisplayConfig = {
         general: {
             unitSystem: "metric",
+            theme: "dark",
+            tileHeader: "text",
         },
         forceCurve: {
             showPeakForceInTitle: true,
@@ -162,7 +170,7 @@ export class Config {
             orientationLock: "auto",
         },
         averaging: {
-            mode: "off",
+            mode: "performance",
             windowSize: 3,
         },
     };

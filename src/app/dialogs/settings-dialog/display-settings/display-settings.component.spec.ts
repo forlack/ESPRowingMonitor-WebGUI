@@ -196,7 +196,7 @@ describe("DisplaySettingsComponent", (): void => {
 
     describe("averaging configuration", (): void => {
         it("should initialize averagingMode from config", (): void => {
-            expect(component.settingsForm.controls.averagingMode.value).toBe("off");
+            expect(component.settingsForm.controls.averagingMode.value).toBe("performance");
         });
 
         it("should initialize averagingWindowSize from config", (): void => {

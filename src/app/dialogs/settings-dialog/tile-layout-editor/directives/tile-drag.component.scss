@@ -63,7 +63,10 @@
     > div {
         &:hover {
             opacity: 1;
-            background-color: var(--dnd-resize-hover-bg, rgba(27, 27, 31, 0.08));
+            background-color: var(
+                --dnd-resize-hover-bg,
+                color-mix(in srgb, var(--mat-sys-on-surface) 8%, transparent)
+            );
         }
     }
 }

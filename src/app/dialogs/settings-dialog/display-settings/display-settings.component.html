@@ -7,6 +7,16 @@
                 <mat-button-toggle value="metric">Metric</mat-button-toggle>
                 <mat-button-toggle value="imperial">Imperial</mat-button-toggle>
             </mat-button-toggle-group>
+            <label>Theme:</label>
+            <mat-button-toggle-group formControlName="theme" hideSingleSelectionIndicator>
+                <mat-button-toggle value="dark">Dark</mat-button-toggle>
+                <mat-button-toggle value="light">Light</mat-button-toggle>
+            </mat-button-toggle-group>
+            <label>Tile labels:</label>
+            <mat-button-toggle-group formControlName="tileHeader" hideSingleSelectionIndicator>
+                <mat-button-toggle value="text">Text</mat-button-toggle>
+                <mat-button-toggle value="icon">Icons</mat-button-toggle>
+            </mat-button-toggle-group>
             <label>Orientation:</label>
             <mat-button-toggle-group
                 [value]="orientationLock()"

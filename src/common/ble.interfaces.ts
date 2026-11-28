@@ -38,7 +38,7 @@ export enum BleServiceFlag {
 export const BleServiceNames: { [key: string]: string } = {
     CpsService: "Cycling Power",
     CscService: "Cycling Speed and Cadence",
-    FtmsService: "Fitness Machine",
+    FtmsService: "Rower",
 };
 
 export interface IOtaCharacteristics {

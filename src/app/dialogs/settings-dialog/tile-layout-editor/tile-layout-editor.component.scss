@@ -37,7 +37,7 @@ dnd-tile-palette {
 .empty {
     font-size: 12px;
     font-style: italic;
-    color: var(--dnd-palette-empty-color, rgba(27, 27, 31, 0.4));
+    color: var(--dnd-palette-empty-color, color-mix(in srgb, var(--mat-sys-on-surface) 40%, transparent));
 }
 
 .spacer {

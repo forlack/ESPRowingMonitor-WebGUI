@@ -16,7 +16,7 @@ import { MetricComponent } from "../metric/metric.component";
                     ? ((distPerStroke() | metersToFeet | number: '0.0-1') ?? '--')
                     : ((distPerStroke() | number: '0.0-1') ?? '--')
             "
-            [unit]="unitSystem() === 'imperial' ? 'ft/stk' : 'm/stk'"
+            [unit]="unitSystem() === 'imperial' ? 'ft' : 'm'"
         ></app-metric>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,

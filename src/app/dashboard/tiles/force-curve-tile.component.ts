@@ -1,12 +1,18 @@
 import {
+    afterNextRender,
     ChangeDetectionStrategy,
     Component,
     computed,
+    DestroyRef,
     effect,
+    ElementRef,
+    inject,
     input,
     InputSignal,
+    signal,
     Signal,
     viewChild,
+    WritableSignal,
 } from "@angular/core";
 import { MatCard } from "@angular/material/card";
 import {
@@ -103,6 +109,31 @@ export class ForceCurveTileComponent {
         (): boolean => this.displayConfig().forceCurve.showAxisLabels,
     );
 
+    // canvas colours cannot use CSS light-dark(), so pick them from the theme setting
+    readonly themeColors: Signal<{
+        text: string;
+        dim: string;
+        grid: string;
+        line: string;
+        fill: string;
+    }> = computed((): { text: string; dim: string; grid: string; line: string; fill: string } =>
+        this.displayConfig().general.theme === "light"
+            ? {
+                  text: "#1a1c1e",
+                  dim: "#42474e",
+                  grid: "#e1e4ea",
+                  line: "#00639b",
+                  fill: "rgba(0,99,155,0.25)",
+              }
+            : {
+                  text: "#eef3f8",
+                  dim: "#9fb0c0",
+                  grid: "#2a3540",
+                  line: "#97cbff",
+                  fill: "rgba(151,203,255,0.16)",
+              },
+    );
+
     readonly forceChartOptions: Signal<ChartOptions<"line">> = computed((): ChartOptions<"line"> => {
         const shouldShowPeakInTitle = this.showPeakInTitle();
         const handleForcesData = this.handleForces();
@@ -111,6 +142,14 @@ export class ForceCurveTileComponent {
         const tileLabel = this.label();
         const side = this.strokeSide();
         const sideLabel = side !== undefined ? ` (${side})` : "";
+        const colors = this.themeColors();
+        // chart text reads at arm's length: title/peak ~1.5x the tile labels, axis ticks ~1.1x
+        const labelFont = {
+            family: "Roboto, sans-serif",
+            size: Math.round(this.labelPx() * 1.5),
+            weight: 700 as const,
+        };
+        const tickFont = { family: "Roboto, sans-serif", size: Math.round(this.labelPx() * 1.1) };
 
         if (
             this._forceChartOptions.plugins?.legend?.title === undefined ||
@@ -120,27 +159,34 @@ export class ForceCurveTileComponent {
             return { ...this._forceChartOptions };
         }
 
+        this._forceChartOptions.plugins.legend.title.color = colors.text;
+        this._forceChartOptions.plugins.legend.title.font = labelFont;
+        this._forceChartOptions.plugins.datalabels.color = colors.text;
+        this._forceChartOptions.plugins.datalabels.font = labelFont;
         this._forceChartOptions.scales.y.grid = {
             display: shouldShowGridLines,
+            color: colors.grid,
         };
         this._forceChartOptions.scales.y.border = {
             display: shouldShowAxisLabels || shouldShowGridLines,
         };
         this._forceChartOptions.scales.y.ticks = {
             display: shouldShowAxisLabels,
-            color: "rgba(0,0,0)",
+            color: colors.dim,
+            font: tickFont,
         };
 
         if (handleForcesData.length === 0) {
             this._forceChartOptions.plugins.legend.title.display = true;
-            this._forceChartOptions.plugins.legend.title.text = `${tileLabel}${sideLabel}`;
+            this._forceChartOptions.plugins.legend.title.text = `${tileLabel}${sideLabel}`.toUpperCase();
             this._forceChartOptions.plugins.datalabels.display = false;
 
             return { ...this._forceChartOptions };
         }
 
         this._forceChartOptions.plugins.legend.title.display = shouldShowPeakInTitle;
-        this._forceChartOptions.plugins.legend.title.text = `Peak: ${Math.round(Math.max(...handleForcesData))}N${sideLabel}`;
+        this._forceChartOptions.plugins.legend.title.text =
+            `Peak: ${Math.round(Math.max(...handleForcesData))}N${sideLabel}`.toUpperCase();
         this._forceChartOptions.plugins.datalabels.display = shouldShowPeakInTitle
             ? false
             : (ctx: Context): boolean =>
@@ -153,6 +199,9 @@ export class ForceCurveTileComponent {
 
     readonly handleForcesChart: Signal<ChartConfiguration<"line">["data"]> = computed(
         (): ChartConfiguration<"line">["data"] => {
+            const colors = this.themeColors();
+            this._handleForcesChart.datasets[0].borderColor = colors.line;
+            this._handleForcesChart.datasets[0].backgroundColor = colors.fill;
             this._handleForcesChart.datasets[0].data = this.handleForces().map(
                 (currentForce: number, index: number): Point => ({
                     y: currentForce,
@@ -180,13 +229,13 @@ export class ForceCurveTileComponent {
                 font: {
                     size: 16,
                 },
-                color: "rgb(0,0,0)",
+                color: "#eef3f8",
             },
             legend: {
                 title: {
                     display: true,
                     text: "Force Curve",
-                    color: "rgb(0,0,0)",
+                    color: "#eef3f8",
                     font: {
                         size: 32,
                     },
@@ -207,7 +256,7 @@ export class ForceCurveTileComponent {
                 ticks: { stepSize: 1 },
             },
             y: {
-                ticks: { color: "rgba(0,0,0)" },
+                ticks: { color: "#9fb0c0" },
             },
         },
         animations: {
@@ -232,8 +281,8 @@ export class ForceCurveTileComponent {
                 fill: true,
                 label: "",
                 data: [],
-                borderColor: "rgb(31,119,180)",
-                backgroundColor: "rgb(31,119,180,0.5)",
+                borderColor: "#97cbff",
+                backgroundColor: "rgba(151,203,255,0.16)",
                 pointRadius: 0,
             },
         ],
@@ -241,7 +290,26 @@ export class ForceCurveTileComponent {
 
     private readonly chartDirective: Signal<BaseChartDirective | undefined> = viewChild(BaseChartDirective);
 
+    // the chart draws its own title on the canvas, so copy the px size of the other tiles' labels
+    private readonly labelPx: WritableSignal<number> = signal(12);
+
     constructor() {
+        const host = inject(ElementRef<HTMLElement>);
+        const destroyRef = inject(DestroyRef);
+
+        afterNextRender((): void => {
+            const syncLabelSize = (): void => {
+                const label = document.querySelector("app-metric .title");
+                if (label !== null) {
+                    this.labelPx.set(Math.round(parseFloat(getComputedStyle(label).fontSize)));
+                }
+            };
+            const observer = new ResizeObserver(syncLabelSize);
+            observer.observe(host.nativeElement as HTMLElement);
+            syncLabelSize();
+            destroyRef.onDestroy((): void => observer.disconnect());
+        });
+
         effect((): void => {
             this.displayConfig();
             this.chartDirective()?.chart?.resize();

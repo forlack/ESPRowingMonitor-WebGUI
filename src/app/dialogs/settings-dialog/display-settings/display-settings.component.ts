@@ -26,6 +26,8 @@ import {
     IDisplayAveragingConfig,
     IDisplayLayoutConfig,
     OrientationLock,
+    ThemeMode,
+    TileHeaderStyle,
     UnitSystem,
 } from "../../../../common/common.interfaces";
 import { ConfigManagerService } from "../../../../common/services/config-manager.service";
@@ -44,6 +46,8 @@ type DisplaySettingsFormGroup = FormGroup<{
     showGridLines: FormControl<boolean>;
     showAxisLabels: FormControl<boolean>;
     unitSystem: FormControl<UnitSystem>;
+    theme: FormControl<ThemeMode>;
+    tileHeader: FormControl<TileHeaderStyle>;
     averagingMode: FormControl<AveragingMode>;
     averagingWindowSize: FormControl<number>;
 }>;
@@ -110,6 +114,8 @@ export class DisplaySettingsComponent {
             showGridLines: boolean;
             showAxisLabels: boolean;
             unitSystem: UnitSystem;
+            theme: ThemeMode;
+            tileHeader: TileHeaderStyle;
             averagingMode: AveragingMode;
             averagingWindowSize: number;
         }>
@@ -128,6 +134,8 @@ export class DisplaySettingsComponent {
             showGridLines: [config.display.forceCurve.showGridLines],
             showAxisLabels: [config.display.forceCurve.showAxisLabels],
             unitSystem: [config.display.general.unitSystem],
+            theme: [config.display.general.theme],
+            tileHeader: [config.display.general.tileHeader],
             averagingMode: [config.display.averaging.mode],
             averagingWindowSize: [config.display.averaging.windowSize],
         });

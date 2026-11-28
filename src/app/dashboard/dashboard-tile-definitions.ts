@@ -126,7 +126,7 @@ const TILE_REGISTRY = {
     },
     Timer: {
         id: "timer" as const,
-        label: "Timer",
+        label: "Elapsed Time",
         icon: "timer",
         defaultRowSpan: 1,
         defaultColumnSpan: 1,
@@ -148,8 +148,9 @@ const TILE_REGISTRY = {
     },
     DistPerStroke: {
         id: "distPerStroke" as const,
-        label: "Dist / Stroke",
-        icon: "route",
+        label: "Stroke Length",
+        // composite: rower (as on Stroke Rate) with an arrow on each side for "distance per stroke"
+        icon: "west|rowing|east",
         defaultRowSpan: 1,
         defaultColumnSpan: 1,
         minRowSpan: 1,

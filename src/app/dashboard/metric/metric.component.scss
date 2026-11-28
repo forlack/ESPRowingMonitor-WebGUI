@@ -1,55 +1,87 @@
 mat-card {
     container-type: size;
     height: 100%;
+    // taps on the rower should never start a text selection
+    user-select: none;
+
+    // highlighted tile (Pace): accent-coloured number, no outline
+    &.highlight {
+        .value {
+            color: var(--rower-accent);
+        }
+    }
+
+    // secondary tiles keep the normal background; only their numbers are quieter
+    &.secondary {
+        .value {
+            font-weight: 500;
+            color: var(--rower-text-secondary);
+            font-size: 0.7em;
+        }
+    }
 }
 
 .metric {
     padding: 0.1em;
-    font-size: min(clamp(1.2rem, 70cqmin, 30rem), clamp(1.2rem, 25cqmax, 30rem), clamp(1.2rem, 25cqi, 30rem));
+    // value size: fit ~4 digits across the tile, capped by tile height
+    font-size: clamp(1.2rem, min(36cqi, 40cqh), 30rem);
     align-items: center;
-    gap: min(16px, 0.15em);
+    gap: 0.08em;
 
     @container (min-aspect-ratio: 2/1) {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-evenly;
-        gap: 0.2em;
-
-        font-size: min(clamp(2rem, 70cqmin, 30rem), clamp(1.2rem, 21cqmax, 30rem));
+        font-size: clamp(1.2rem, min(26cqi, 55cqh), 30rem);
     }
 }
 
+.icon-stack {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
 mat-icon {
-    height: 100%;
-    width: 100%;
-    text-align: center;
+    width: auto;
+    height: auto;
+    font-size: max(18px, 0.5em);
+    color: var(--rower-text-dim);
 
-    font-size: 0.6em;
-
-    @container (min-aspect-ratio: 2/1) {
-        height: auto;
-        width: auto;
+    // side arrows of a composite icon: smaller, tucked against the main glyph
+    &.side-icon {
+        font-size: max(10px, 0.24em);
+        margin: 0 -0.05em;
     }
 }
 
 .title {
     text-align: center;
-
-    font-size: 0.4em;
+    font-size: max(11px, 0.27em);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--rower-text-dim);
 }
 
 .value {
     display: flex;
-    align-items: baseline;
-    flex-wrap: nowrap;
+    justify-content: center;
+    // fixed line height: a value shrunk to fit (10,000, 1:23:45) stays centred on the same line as its row
+    align-items: center;
+    height: 1em;
+    white-space: nowrap;
+    line-height: 1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--rower-text);
+
+    > span {
+        // auto-fit: never wider than ~84% of the tile (cqi = tile width)
+        font-size: min(var(--metric-value-font-size, 1em), calc(84cqi / var(--metric-value-em, 3)));
+    }
+}
+
+.unit {
     text-align: center;
-
-    > span:first-child {
-        font-size: var(--metric-value-font-size, 100%);
-    }
-
-    .unit {
-        padding-left: 0.2em;
-        font-size: 50%;
-    }
+    font-size: max(12px, 0.28em);
+    color: var(--rower-text-dim);
 }

@@ -148,7 +148,7 @@ describe("ForceCurveTileComponent", (): void => {
             await fixture.whenStable();
 
             expect(component.forceChartOptions().plugins?.legend?.title?.display).toBe(true);
-            expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("Force Curve");
+            expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("FORCE CURVE");
             expect(component.forceChartOptions().plugins?.datalabels?.display).toBe(false);
         });
 
@@ -164,7 +164,7 @@ describe("ForceCurveTileComponent", (): void => {
             await fixture.whenStable();
 
             expect(component.forceChartOptions().plugins?.legend?.title?.display).toBe(true);
-            expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("Peak: 25N");
+            expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("PEAK: 25N");
             expect(component.forceChartOptions().plugins?.datalabels?.display).toBe(false);
         });
 
@@ -194,7 +194,7 @@ describe("ForceCurveTileComponent", (): void => {
             await fixture.whenStable();
 
             expect(component.forceChartOptions().plugins?.legend?.title?.display).toBe(true);
-            expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("Force Curve");
+            expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("FORCE CURVE");
             expect(component.forceChartOptions().plugins?.datalabels?.display).toBe(false);
         });
 
@@ -600,7 +600,7 @@ describe("ForceCurveTileComponent", (): void => {
                 });
                 await fixture.whenStable();
 
-                expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("Force Curve (A)");
+                expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("FORCE CURVE (A)");
             });
 
             it("should append '(B)' to the peak title when side is B with force data", async (): Promise<void> => {
@@ -619,7 +619,7 @@ describe("ForceCurveTileComponent", (): void => {
                 });
                 await fixture.whenStable();
 
-                expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("Peak: 200N (B)");
+                expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("PEAK: 200N (B)");
             });
         });
 
@@ -644,7 +644,7 @@ describe("ForceCurveTileComponent", (): void => {
                 });
                 await fixture.whenStable();
 
-                expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("Force Curve");
+                expect(component.forceChartOptions().plugins?.legend?.title?.text).toBe("FORCE CURVE");
             });
         });
 

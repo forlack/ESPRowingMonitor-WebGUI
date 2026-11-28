@@ -49,7 +49,7 @@ describe("DistPerStrokeTileComponent", (): void => {
     });
 
     describe("as part of template rendering", (): void => {
-        it("should render unit as m/stk in metric mode", async (): Promise<void> => {
+        it("should render unit as m in metric mode", async (): Promise<void> => {
             fixture.componentRef.setInput("displayConfig", {
                 ...mockInitialDisplayConfig,
                 general: { unitSystem: "metric" },
@@ -59,10 +59,10 @@ describe("DistPerStrokeTileComponent", (): void => {
             await fixture.whenStable();
 
             const unitEl = fixture.nativeElement.querySelector(".unit");
-            expect(unitEl?.textContent?.trim()).toBe("m/stk");
+            expect(unitEl?.textContent?.trim()).toBe("m");
         });
 
-        it("should render unit as ft/stk in imperial mode", async (): Promise<void> => {
+        it("should render unit as ft in imperial mode", async (): Promise<void> => {
             fixture.componentRef.setInput("displayConfig", {
                 ...mockInitialDisplayConfig,
                 general: { unitSystem: "imperial" },
@@ -72,7 +72,7 @@ describe("DistPerStrokeTileComponent", (): void => {
             await fixture.whenStable();
 
             const unitEl = fixture.nativeElement.querySelector(".unit");
-            expect(unitEl?.textContent?.trim()).toBe("ft/stk");
+            expect(unitEl?.textContent?.trim()).toBe("ft");
         });
 
         it("should update the unit when unitSystem changes", async (): Promise<void> => {
@@ -84,7 +84,7 @@ describe("DistPerStrokeTileComponent", (): void => {
             fixture.detectChanges();
             await fixture.whenStable();
 
-            expect(fixture.nativeElement.querySelector(".unit")?.textContent?.trim()).toBe("m/stk");
+            expect(fixture.nativeElement.querySelector(".unit")?.textContent?.trim()).toBe("m");
 
             fixture.componentRef.setInput("displayConfig", {
                 ...mockInitialDisplayConfig,
@@ -93,7 +93,7 @@ describe("DistPerStrokeTileComponent", (): void => {
             fixture.detectChanges();
             await fixture.whenStable();
 
-            expect(fixture.nativeElement.querySelector(".unit")?.textContent?.trim()).toBe("ft/stk");
+            expect(fixture.nativeElement.querySelector(".unit")?.textContent?.trim()).toBe("ft");
         });
     });
 });

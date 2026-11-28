@@ -1,11 +1,25 @@
+// one spacing value for the whole screen: computed to px here (app-root font) and inherited by
+// the menu bar, so the bar's inset, the outer margin and the gap between tiles always match
+@property --tile-gap {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0px;
+}
+
+:host {
+    --tile-gap: 0.25em;
+
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
 .dashboard {
     grid-template-columns: repeat(var(--dashboard-cols, 4), minmax(0, 1fr));
     grid-template-rows: repeat(var(--dashboard-rows, 3), minmax(0, 1fr));
-    gap: 0.25em;
-    height: calc(100% - 64px - 0.35em);
-    margin: 0.15em;
-
-    @media (max-width: 599px), (max-height: 399px) {
-        height: calc(100% - 56px - 0.35em);
-    }
+    gap: var(--tile-gap);
+    margin: var(--tile-gap);
+    // fill whatever height the menu bar leaves
+    flex: 1 1 auto;
+    min-height: 0;
 }
