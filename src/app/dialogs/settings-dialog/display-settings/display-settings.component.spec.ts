@@ -172,7 +172,7 @@ describe("DisplaySettingsComponent", (): void => {
             expect(component.settingsForm.dirty).toBe(false);
 
             const toggles = await toggleGroup.getToggles();
-            await toggles[1].check();
+            await toggles[2].check();
             fixture.detectChanges();
 
             expect(component.settingsForm.dirty).toBe(true);
@@ -204,6 +204,8 @@ describe("DisplaySettingsComponent", (): void => {
         });
 
         it("should disable the slider when averagingMode is off", (): void => {
+            component.settingsForm.controls.averagingMode.setValue("off");
+
             expect(component.isAveragingSliderDisabled()).toBe(true);
         });
 

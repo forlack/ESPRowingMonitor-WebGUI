@@ -5,7 +5,11 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatCardHarness } from "@angular/material/card/testing";
 import { MatIconHarness } from "@angular/material/icon/testing";
 import { MatTooltipHarness } from "@angular/material/tooltip/testing";
+import { BehaviorSubject } from "rxjs";
 import { beforeEach, describe, expect, it } from "vitest";
+
+import { Config, TileHeaderStyle } from "../../../common/common.interfaces";
+import { ConfigManagerService } from "../../../common/services/config-manager.service";
 
 import { MetricComponent } from "./metric.component";
 
@@ -13,11 +17,31 @@ describe("MetricComponent", (): void => {
     let component: MetricComponent;
     let fixture: ComponentFixture<MetricComponent>;
     let loader: HarnessLoader;
+    let configSubject: BehaviorSubject<Config>;
+
+    const setTileHeader = (tileHeader: TileHeaderStyle): void => {
+        const config = configSubject.value;
+        configSubject.next({
+            ...config,
+            display: { ...config.display, general: { ...config.display.general, tileHeader } },
+        });
+    };
 
     beforeEach(async (): Promise<void> => {
+        configSubject = new BehaviorSubject<Config>(new Config());
+
         await TestBed.configureTestingModule({
             imports: [MetricComponent],
-            providers: [provideZonelessChangeDetection()],
+            providers: [
+                provideZonelessChangeDetection(),
+                {
+                    provide: ConfigManagerService,
+                    useValue: {
+                        configChanged$: configSubject.asObservable(),
+                        getConfig: (): Config => configSubject.value,
+                    },
+                },
+            ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(MetricComponent);
@@ -78,8 +102,31 @@ describe("MetricComponent", (): void => {
             });
         });
 
-        describe("when icon is provided", (): void => {
+        describe("when icon is provided and tile labels are text", (): void => {
             beforeEach(async (): Promise<void> => {
+                fixture.componentRef.setInput("icon", "test-icon");
+                fixture.componentRef.setInput("value", "123");
+                fixture.componentRef.setInput("title", "Test Title");
+                await fixture.whenStable();
+            });
+
+            it("should render the title instead of the icon by default", (): void => {
+                expect(fixture.nativeElement.querySelector("mat-icon")).toBeNull();
+                expect(fixture.nativeElement.querySelector("span.title").textContent).toBe("Test Title");
+            });
+
+            it("should switch to the icon when the setting changes", async (): Promise<void> => {
+                setTileHeader("icon");
+                await fixture.whenStable();
+
+                expect(fixture.nativeElement.querySelector("mat-icon")).toBeTruthy();
+                expect(fixture.nativeElement.querySelector("span.title")).toBeNull();
+            });
+        });
+
+        describe("when icon is provided and tile labels are icons", (): void => {
+            beforeEach(async (): Promise<void> => {
+                setTileHeader("icon");
                 fixture.componentRef.setInput("icon", "test-icon");
                 fixture.componentRef.setInput("value", "123");
                 fixture.componentRef.setInput("title", "Test Title");
@@ -117,15 +164,30 @@ describe("MetricComponent", (): void => {
             });
 
             it("should set tooltip position to above", async (): Promise<void> => {
-                const matIcon = fixture.nativeElement.querySelector("mat-icon");
+                const iconStack = fixture.nativeElement.querySelector(".icon-stack");
 
-                expect(matIcon.getAttribute("mattooltipposition")).toBe("above");
+                expect(iconStack.getAttribute("mattooltipposition")).toBe("above");
             });
 
             it("should set tooltip show delay to 1000ms", async (): Promise<void> => {
-                const matIcon = fixture.nativeElement.querySelector("mat-icon");
+                const iconStack = fixture.nativeElement.querySelector(".icon-stack");
 
-                expect(matIcon.getAttribute("mattooltipshowdelay")).toBe("1000");
+                expect(iconStack.getAttribute("mattooltipshowdelay")).toBe("1000");
+            });
+
+            it("should render side icons around the main icon for composite icons", async (): Promise<void> => {
+                fixture.componentRef.setInput("icon", "west|rowing|east");
+                await fixture.whenStable();
+
+                const icons = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll("mat-icon"));
+                expect(icons.map((icon: HTMLElement): string => icon.textContent ?? "")).toEqual([
+                    "west",
+                    "rowing",
+                    "east",
+                ]);
+                expect(
+                    icons.map((icon: HTMLElement): boolean => icon.classList.contains("side-icon")),
+                ).toEqual([true, false, true]);
             });
         });
 
@@ -353,6 +415,7 @@ describe("MetricComponent", (): void => {
         describe("icon input signal", (): void => {
             describe("when icon is provided", (): void => {
                 beforeEach(async (): Promise<void> => {
+                    setTileHeader("icon");
                     fixture.componentRef.setInput("icon", "speed");
                     fixture.componentRef.setInput("value", "123");
                     await fixture.whenStable();
@@ -403,17 +466,12 @@ describe("MetricComponent", (): void => {
                     expect(component.icon()).toBe("");
                 });
 
-                it("should not render mat-icon and show nothing when icon is empty string", async (): Promise<void> => {
-                    fixture.componentRef.setInput("icon", "");
+                it("should show the title and no mat-icon in text mode", async (): Promise<void> => {
                     fixture.componentRef.setInput("title", "Test Title");
-                    fixture.componentRef.setInput("value", "Test Value");
                     await fixture.whenStable();
 
-                    const matIcon = fixture.nativeElement.querySelector("mat-icon");
-                    expect(matIcon).toBe(null);
-
-                    const titleElement = fixture.nativeElement.querySelector(".title");
-                    expect(titleElement).toBe(null);
+                    expect(fixture.nativeElement.querySelector("mat-icon")).toBeNull();
+                    expect(fixture.nativeElement.querySelector(".title").textContent).toBe("Test Title");
                 });
             });
         });
@@ -429,7 +487,7 @@ describe("MetricComponent", (): void => {
                 await fixture.whenStable();
 
                 const valueElement = fixture.nativeElement.querySelector(".value span:first-child");
-                const unitElement = fixture.nativeElement.querySelector(".value .unit");
+                const unitElement = fixture.nativeElement.querySelector(".unit");
 
                 expect(valueElement?.textContent?.trim()).toBe("4.5");
                 expect(unitElement?.textContent?.trim()).toBe("stars");
@@ -437,7 +495,8 @@ describe("MetricComponent", (): void => {
                 expect(component.title()).toBe("Rating");
             });
 
-            it("should prioritize icon over title display", async (): Promise<void> => {
+            it("should prioritize icon over title display in icon mode", async (): Promise<void> => {
+                setTileHeader("icon");
                 fixture.componentRef.setInput("icon", "home");
                 fixture.componentRef.setInput("title", "Home Title");
                 fixture.componentRef.setInput("value", "123");
@@ -456,7 +515,7 @@ describe("MetricComponent", (): void => {
                 await fixture.whenStable();
 
                 const valueElement = fixture.nativeElement.querySelector(".value span:first-child");
-                const unitElement = fixture.nativeElement.querySelector(".value .unit");
+                const unitElement = fixture.nativeElement.querySelector(".unit");
 
                 expect(valueElement?.textContent?.trim()).toBe("42");
                 expect(unitElement?.textContent?.trim()).toBe("kg");
@@ -475,8 +534,7 @@ describe("MetricComponent", (): void => {
                 expect(matIcon).toBe(null);
 
                 const titleElement = fixture.nativeElement.querySelector(".title");
-                expect(titleElement).toBeTruthy();
-                expect(titleElement.textContent.trim()).toBe("");
+                expect(titleElement).toBe(null);
             });
 
             it("should handle undefined optional inputs gracefully", async (): Promise<void> => {

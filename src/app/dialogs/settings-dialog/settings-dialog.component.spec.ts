@@ -73,7 +73,7 @@ describe("SettingsDialogComponent", (): void => {
 
                 component.breakPoints$.pipe(take(1)).subscribe((isSmallScreen: boolean): void => {
                     expect(isSmallScreen).toBe(false);
-                    expect(mockMatDialogRef.updateSize).toHaveBeenCalledWith("560px");
+                    expect(mockMatDialogRef.updateSize).toHaveBeenCalledWith("100%");
                 });
             });
 
@@ -82,7 +82,7 @@ describe("SettingsDialogComponent", (): void => {
 
                 component.breakPoints$.pipe(take(1)).subscribe((isSmallScreen: boolean): void => {
                     expect(isSmallScreen).toBe(true);
-                    expect(mockMatDialogRef.updateSize).toHaveBeenCalledWith("90%");
+                    expect(mockMatDialogRef.updateSize).toHaveBeenCalledWith("95vw");
                 });
             });
         });
@@ -104,11 +104,11 @@ describe("SettingsDialogComponent", (): void => {
         it("should have proper buttons with correct state", async (): Promise<void> => {
             const dialogActions = fixture.debugElement.nativeElement.querySelector("[mat-dialog-actions]");
             const buttons = dialogActions.querySelectorAll("button");
-            expect(buttons).toHaveLength(2);
+            expect(buttons).toHaveLength(3);
 
-            const saveButton = dialogActions.querySelector("button[ng-reflect-disabled]") || buttons[0];
-            const cancelButton = buttons[1];
+            const [logbookButton, saveButton, cancelButton]: Array<HTMLButtonElement> = Array.from(buttons);
 
+            expect(logbookButton.classList).toContain("logbook-button");
             expect(saveButton.textContent.trim()).toBe("Save");
             expect(cancelButton.textContent.trim()).toBe("Cancel");
 

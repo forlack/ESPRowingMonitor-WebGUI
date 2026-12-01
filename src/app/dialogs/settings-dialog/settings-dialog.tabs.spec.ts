@@ -35,7 +35,10 @@ describe("SettingsDialogComponent tabs", (): void => {
     >;
     let mockConfigManagerService: Pick<ConfigManagerService, "getConfig" | "getGroup" | "setGroup">;
     let mockErgSettingsService: Pick<ErgSettingsService, "restartDevice">;
-    let mockErgConnectionService: Pick<ErgConnectionService, "reconnect" | "connectionStatus$">;
+    let mockErgConnectionService: Pick<
+        ErgConnectionService,
+        "batteryCharacteristic$" | "reconnect" | "connectionStatus$"
+    >;
     let mockSnackBar: Pick<MatSnackBar, "open" | "openFromComponent">;
     let mockSpinnerOverlay: Pick<SpinnerOverlay, "open">;
     let mockUtilsService: Pick<UtilsService, "breakpointHelper">;
@@ -67,6 +70,7 @@ describe("SettingsDialogComponent tabs", (): void => {
         vi.mocked(mockErgSettingsService.restartDevice).mockResolvedValue();
 
         mockErgConnectionService = {
+            batteryCharacteristic$: of(undefined),
             reconnect: vi.fn(),
             connectionStatus$: vi.fn(),
         };

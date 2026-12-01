@@ -78,12 +78,22 @@ export interface IMockDisplayForm {
         showGridLines: boolean;
         showAxisLabels: boolean;
         unitSystem: string;
+        theme: string;
+        tileHeader: string;
+        batteryIndicator: string;
+        showLapButton: boolean;
+        showLogbookButton: boolean;
     };
     getRawValue: () => {
         showPeakForceInTitle: boolean;
         showGridLines: boolean;
         showAxisLabels: boolean;
         unitSystem: string;
+        theme: string;
+        tileHeader: string;
+        batteryIndicator: string;
+        showLapButton: boolean;
+        showLogbookButton: boolean;
     };
 }
 
@@ -280,12 +290,22 @@ export const createMockDisplayForm: (dirty?: boolean, value?: boolean) => IMockD
             showGridLines: true,
             showAxisLabels: true,
             unitSystem: "metric",
+            theme: "light",
+            tileHeader: "icon",
+            batteryIndicator: "always",
+            showLapButton: true,
+            showLogbookButton: true,
         },
         getRawValue(): {
             showPeakForceInTitle: boolean;
             showGridLines: boolean;
             showAxisLabels: boolean;
             unitSystem: string;
+            theme: string;
+            tileHeader: string;
+            batteryIndicator: string;
+            showLapButton: boolean;
+            showLogbookButton: boolean;
         } {
             return this.value;
         },
@@ -511,8 +531,9 @@ export const createMockErgSettingsService = (): Pick<
  */
 export const createMockErgConnectionService = (
     ergConnectionStatus: IErgConnectionStatus,
-): Pick<ErgConnectionService, "reconnect" | "connectionStatus$"> => {
+): Pick<ErgConnectionService, "batteryCharacteristic$" | "reconnect" | "connectionStatus$"> => {
     const mock = {
+        batteryCharacteristic$: of(undefined),
         reconnect: vi.fn(),
         connectionStatus$: vi.fn(),
     };

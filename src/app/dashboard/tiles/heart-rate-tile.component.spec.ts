@@ -121,7 +121,7 @@ describe("HeartRateTileComponent", (): void => {
             await fixture.whenStable();
 
             const matIcons = fixture.nativeElement.querySelectorAll("mat-icon");
-            expect(matIcons.length).toBe(2);
+            expect(matIcons.length).toBe(1);
         });
 
         it("should not render battery icon when batteryLevel is absent", async (): Promise<void> => {
@@ -130,7 +130,7 @@ describe("HeartRateTileComponent", (): void => {
             await fixture.whenStable();
 
             const matIcons = fixture.nativeElement.querySelectorAll("mat-icon");
-            expect(matIcons.length).toBe(1);
+            expect(matIcons.length).toBe(0);
         });
 
         it("should remove battery icon when batteryLevel is removed", async (): Promise<void> => {
@@ -142,13 +142,13 @@ describe("HeartRateTileComponent", (): void => {
             fixture.detectChanges();
             await fixture.whenStable();
 
-            expect(fixture.nativeElement.querySelectorAll("mat-icon").length).toBe(2);
+            expect(fixture.nativeElement.querySelectorAll("mat-icon").length).toBe(1);
 
             fixture.componentRef.setInput("heartRateData", { heartRate: 75, contactDetected: true });
             fixture.detectChanges();
             await fixture.whenStable();
 
-            expect(fixture.nativeElement.querySelectorAll("mat-icon").length).toBe(1);
+            expect(fixture.nativeElement.querySelectorAll("mat-icon").length).toBe(0);
         });
     });
 });

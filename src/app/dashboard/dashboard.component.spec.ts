@@ -49,7 +49,7 @@ describe("DashboardComponent", (): void => {
     let allMetricsSubject: BehaviorSubject<ICalculatedMetrics>;
     let heartRateDataSubject: BehaviorSubject<IHeartRate | undefined>;
     let connectionStatusSubject: BehaviorSubject<IErgConnectionStatus>;
-    let configManagerServiceSpy: Pick<ConfigManagerService, "configChanged$" | "getGroup">;
+    let configManagerServiceSpy: Pick<ConfigManagerService, "configChanged$" | "getConfig" | "getGroup">;
     let configSubject: BehaviorSubject<Config>;
     let breakpointSubject: BehaviorSubject<{ matches: boolean }>;
 
@@ -71,6 +71,7 @@ describe("DashboardComponent", (): void => {
         configSubject = new BehaviorSubject<Config>(new Config());
         configManagerServiceSpy = {
             configChanged$: configSubject.asObservable(),
+            getConfig: vi.fn().mockImplementation((): Config => configSubject.value),
             getGroup: vi.fn().mockReturnValue(true),
         };
         const heartRateServiceSpy = {

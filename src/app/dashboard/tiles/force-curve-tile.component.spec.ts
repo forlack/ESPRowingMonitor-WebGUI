@@ -484,8 +484,8 @@ describe("ForceCurveTileComponent", (): void => {
 
             expect(dataset.fill).toBe(true);
             expect(dataset.label).toBe("");
-            expect(dataset.borderColor).toBe("rgb(31,119,180)");
-            expect(dataset.backgroundColor).toBe("rgb(31,119,180,0.5)");
+            expect(dataset.borderColor).toBe("#97cbff");
+            expect(dataset.backgroundColor).toBe("rgba(151,203,255,0.16)");
             expect(dataset.pointRadius).toBe(0);
         });
     });

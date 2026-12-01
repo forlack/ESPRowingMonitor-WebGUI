@@ -190,7 +190,14 @@ describe("SettingsDialogComponent saveSettings method", (): void => {
         await component.saveSettings();
 
         expect(mockConfigManagerService.setGroup).toHaveBeenCalledWith("display", {
-            general: { unitSystem: "metric" },
+            general: {
+                unitSystem: "metric",
+                theme: "light",
+                tileHeader: "icon",
+                batteryIndicator: "always",
+                showLapButton: true,
+                showLogbookButton: true,
+            },
             forceCurve: {
                 showPeakForceInTitle: true,
                 showGridLines: true,
@@ -249,7 +256,14 @@ describe("SettingsDialogComponent saveSettings method", (): void => {
         await component.saveSettings();
 
         expect(mockConfigManagerService.setGroup).toHaveBeenCalledWith("display", {
-            general: { unitSystem: "metric" },
+            general: {
+                unitSystem: "metric",
+                theme: "light",
+                tileHeader: "icon",
+                batteryIndicator: "always",
+                showLapButton: true,
+                showLogbookButton: true,
+            },
             forceCurve: {
                 showPeakForceInTitle: true,
                 showGridLines: true,
@@ -822,7 +836,14 @@ describe("SettingsDialogComponent saveSettings method", (): void => {
             }),
         );
         expect(mockConfigManagerService.setGroup).toHaveBeenCalledWith("display", {
-            general: { unitSystem: "metric" },
+            general: {
+                unitSystem: "metric",
+                theme: "light",
+                tileHeader: "icon",
+                batteryIndicator: "always",
+                showLapButton: true,
+                showLogbookButton: true,
+            },
             forceCurve: {
                 showPeakForceInTitle: true,
                 showGridLines: true,

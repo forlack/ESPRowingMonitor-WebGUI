@@ -183,9 +183,10 @@ describe("ConnectHeartRateButtonComponent", (): void => {
                         await fixture.whenStable();
                     });
 
-                    it("should display ecg_heart icon", (): void => {
+                    it("should display dimmed favorite icon", (): void => {
                         const icon = fixture.nativeElement.querySelector("mat-icon");
-                        expect(icon.textContent?.trim()).toBe("ecg_heart");
+                        expect(icon.textContent?.trim()).toBe("favorite");
+                        expect(icon.classList.contains("dim")).toBe(true);
                     });
 
                     it("should apply blink class", (): void => {
@@ -236,9 +237,10 @@ describe("ConnectHeartRateButtonComponent", (): void => {
                         await fixture.whenStable();
                     });
 
-                    it("should display ecg_heart icon", (): void => {
+                    it("should display dimmed favorite icon", (): void => {
                         const icon = fixture.nativeElement.querySelector("mat-icon");
-                        expect(icon.textContent?.trim()).toBe("ecg_heart");
+                        expect(icon.textContent?.trim()).toBe("favorite");
+                        expect(icon.classList.contains("dim")).toBe(true);
                     });
 
                     it("should not apply blink class", (): void => {
@@ -455,12 +457,12 @@ describe("ConnectHeartRateButtonComponent", (): void => {
                 expect(computedStyle.display).toBe("contents");
             });
 
-            it("should set display to block when heart rate monitor is not off", (): void => {
+            it("should set display to flex when heart rate monitor is not off", (): void => {
                 configSubject.next(withHeartRateMode("ant"));
 
                 const hostElement = fixture.nativeElement;
                 const computedStyle = getComputedStyle(hostElement);
-                expect(computedStyle.display).toBe("block");
+                expect(computedStyle.display).toBe("flex");
             });
         });
     });
