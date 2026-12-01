@@ -20,10 +20,7 @@ import { ErgConnectionService } from "../../../common/services/ergometer/erg-con
 import { ErgSettingsService } from "../../../common/services/ergometer/erg-settings.service";
 import { UtilsService } from "../../../common/services/utils.service";
 import { deepMerge, DeepPartial } from "../../../common/utils/utility.functions";
-import {
-    DEFAULT_LANDSCAPE_LAYOUT,
-    DEFAULT_PORTRAIT_LAYOUT,
-} from "../../dashboard/dashboard-tile-definitions";
+import { DEFAULT_LANDSCAPE_LAYOUT, DEFAULT_PORTRAIT_LAYOUT } from "../../dashboard/dashboard-layout-defaults";
 
 import { SettingsDialogComponent } from "./settings-dialog.component";
 

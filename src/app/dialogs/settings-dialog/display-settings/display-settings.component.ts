@@ -37,7 +37,7 @@ import {
     LANDSCAPE_GRID_ROWS,
     PORTRAIT_GRID_COLUMNS,
     PORTRAIT_GRID_ROWS,
-} from "../../../dashboard/dashboard-tile-definitions";
+} from "../../../dashboard/dashboard-layout-defaults";
 import { TileLayoutEditorComponent } from "../tile-layout-editor/tile-layout-editor.component";
 
 type EditOrientation = Exclude<OrientationLock, "auto">;

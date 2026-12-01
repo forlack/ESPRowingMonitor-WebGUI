@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     DEFAULT_LANDSCAPE_LAYOUT,
     DEFAULT_PORTRAIT_LAYOUT,
-} from "../../app/dashboard/dashboard-tile-definitions";
+} from "../../app/dashboard/dashboard-layout-defaults";
 import { Config, HeartRateMonitorMode } from "../common.interfaces";
 import { deepMerge, DeepPartial } from "../utils/utility.functions";
 

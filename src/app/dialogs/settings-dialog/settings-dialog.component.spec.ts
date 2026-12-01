@@ -1,13 +1,11 @@
 import { signal } from "@angular/core";
-import { ComponentFixture } from "@angular/core/testing";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { MatSnackBarRef, TextOnlySnackBar } from "@angular/material/snack-bar";
-import { of, take } from "rxjs";
+import { EMPTY, Observable, of, take } from "rxjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-    DEFAULT_LANDSCAPE_LAYOUT,
-    DEFAULT_PORTRAIT_LAYOUT,
-} from "../../dashboard/dashboard-tile-definitions";
+import { DEFAULT_LANDSCAPE_LAYOUT, DEFAULT_PORTRAIT_LAYOUT } from "../../dashboard/dashboard-layout-defaults";
+import { LogbookLauncherService } from "../logbook-dialog/logbook-launcher.service";
 
 import { SettingsDialogComponent } from "./settings-dialog.component";
 import {
@@ -97,6 +95,38 @@ describe("SettingsDialogComponent", (): void => {
 
             expect(component.data.ergConnectionStatus.deviceName).toBe("Test Device");
             expect(component.data.deviceInfo.modelNumber).toBe("Test Model");
+        });
+    });
+
+    describe("openLogbook method", (): void => {
+        let openSpy: ReturnType<typeof vi.spyOn>;
+
+        beforeEach((): void => {
+            openSpy = vi
+                .spyOn(TestBed.inject(LogbookLauncherService), "open")
+                .mockImplementation((): void => undefined);
+        });
+
+        it("should close settings and open the logbook when nothing changed", async (): Promise<void> => {
+            setupMockChildComponents(component, false, false, false);
+
+            await component.openLogbook();
+
+            expect(mockMatDialogRef.close).toHaveBeenCalled();
+            expect(openSpy).toHaveBeenCalled();
+        });
+
+        it("should keep settings open when the user keeps unsaved changes", async (): Promise<void> => {
+            setupMockChildComponents(component, true, false, false);
+            vi.mocked(mockSnackBar.openFromComponent).mockReturnValue({
+                onAction: (): Observable<void> => EMPTY,
+            } as unknown as MatSnackBarRef<unknown>);
+
+            await component.openLogbook();
+
+            expect(mockSnackBar.openFromComponent).toHaveBeenCalled();
+            expect(mockMatDialogRef.close).not.toHaveBeenCalled();
+            expect(openSpy).not.toHaveBeenCalled();
         });
     });
 

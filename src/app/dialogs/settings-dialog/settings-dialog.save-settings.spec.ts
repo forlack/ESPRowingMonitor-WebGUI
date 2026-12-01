@@ -4,10 +4,7 @@ import { EMPTY, of } from "rxjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IDisplayLayoutConfig } from "../../../common/common.interfaces";
-import {
-    DEFAULT_LANDSCAPE_LAYOUT,
-    DEFAULT_PORTRAIT_LAYOUT,
-} from "../../dashboard/dashboard-tile-definitions";
+import { DEFAULT_LANDSCAPE_LAYOUT, DEFAULT_PORTRAIT_LAYOUT } from "../../dashboard/dashboard-layout-defaults";
 
 import { SettingsDialogComponent } from "./settings-dialog.component";
 import {

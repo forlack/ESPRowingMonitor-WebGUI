@@ -11,10 +11,7 @@ import { ConfigManagerService } from "../../../common/services/config-manager.se
 import { ErgConnectionService } from "../../../common/services/ergometer/erg-connection.service";
 import { ErgSettingsService } from "../../../common/services/ergometer/erg-settings.service";
 import { UtilsService } from "../../../common/services/utils.service";
-import {
-    DEFAULT_LANDSCAPE_LAYOUT,
-    DEFAULT_PORTRAIT_LAYOUT,
-} from "../../dashboard/dashboard-tile-definitions";
+import { DEFAULT_LANDSCAPE_LAYOUT, DEFAULT_PORTRAIT_LAYOUT } from "../../dashboard/dashboard-layout-defaults";
 
 import { SettingsDialogComponent } from "./settings-dialog.component";
 import {

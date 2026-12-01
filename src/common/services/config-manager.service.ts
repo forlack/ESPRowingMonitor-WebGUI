@@ -4,7 +4,7 @@ import { BehaviorSubject, Observable, shareReplay } from "rxjs";
 import {
     DEFAULT_LANDSCAPE_LAYOUT,
     DEFAULT_PORTRAIT_LAYOUT,
-} from "../../app/dashboard/dashboard-tile-definitions";
+} from "../../app/dashboard/dashboard-layout-defaults";
 import { AutoSessionMode, Config, HeartRateMonitorMode } from "../common.interfaces";
 
 @Injectable({

@@ -3,7 +3,7 @@ import { Observable } from "rxjs";
 import {
     DEFAULT_LANDSCAPE_LAYOUT,
     DEFAULT_PORTRAIT_LAYOUT,
-} from "../app/dashboard/dashboard-tile-definitions";
+} from "../app/dashboard/dashboard-layout-defaults";
 import { PlacedDashboardTile } from "../app/dashboard/dashboard.interfaces";
 
 import { BleServiceFlag, LogLevel } from "./ble.interfaces";

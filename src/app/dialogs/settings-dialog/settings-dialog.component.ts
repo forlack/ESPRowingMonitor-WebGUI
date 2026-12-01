@@ -142,7 +142,7 @@ export class SettingsDialogComponent {
         this.dialogRef
             .backdropClick()
             .pipe(takeUntilDestroyed())
-            .subscribe((): Promise<void> => this.handleDialogClose());
+            .subscribe((): Promise<boolean> => this.handleDialogClose());
         this.dialogRef
             .keydownEvents()
             .pipe(takeUntilDestroyed())
@@ -168,9 +168,10 @@ export class SettingsDialogComponent {
         );
     }
 
-    openLogbook(): void {
-        this.dialogRef.close();
-        this.logbookLauncher.open();
+    async openLogbook(): Promise<void> {
+        if (await this.handleDialogClose()) {
+            this.logbookLauncher.open();
+        }
     }
 
     async saveSettings(): Promise<void> {
@@ -234,7 +235,7 @@ export class SettingsDialogComponent {
         );
     }
 
-    async handleDialogClose(): Promise<void> {
+    async handleDialogClose(): Promise<boolean> {
         if (
             (!this.rowingSettings().getForm().dirty &&
                 !this.generalSettings().getForm().dirty &&
@@ -255,7 +256,11 @@ export class SettingsDialogComponent {
             ))
         ) {
             this.dialogRef.close();
+
+            return true;
         }
+
+        return false;
     }
 
     private async saveGeneralSettings(): Promise<void> {
