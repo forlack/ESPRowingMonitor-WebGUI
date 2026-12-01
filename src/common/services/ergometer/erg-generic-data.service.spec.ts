@@ -453,7 +453,7 @@ describe("ErgGenericDataService", (): void => {
             expect(vi.mocked(ergConnectionServiceSpy.connectToBattery)).toHaveBeenCalled();
         });
 
-        it("should emit 0 and show snackBar on error after retries", async (): Promise<void> => {
+        it("should complete without a value and show snackBar on error after retries", async (): Promise<void> => {
             batteryCharacteristicSubject.next(undefined);
 
             const mockCharacteristic = createMockCharacteristic(mockBluetoothDevice);
@@ -462,7 +462,9 @@ describe("ErgGenericDataService", (): void => {
             });
             vi.mocked(ergConnectionServiceSpy.readBatteryCharacteristic).mockReturnValue(mockCharacteristic);
 
-            const batteryLevel = firstValueFrom(ergGenericDataService.streamMonitorBatteryLevel$());
+            const batteryLevel = firstValueFrom(ergGenericDataService.streamMonitorBatteryLevel$(), {
+                defaultValue: undefined,
+            });
 
             batteryCharacteristicSubject.next(mockCharacteristic);
             for (let i = 0; i < 4; i++) {
@@ -470,7 +472,7 @@ describe("ErgGenericDataService", (): void => {
                 batteryCharacteristicSubject.next(mockCharacteristic);
             }
 
-            expect(await batteryLevel).toBe(0);
+            expect(await batteryLevel).toBeUndefined();
             expect(vi.mocked(matSnackBarSpy.open)).toHaveBeenCalledWith(
                 "Error while connecting to battery service",
                 "Dismiss",

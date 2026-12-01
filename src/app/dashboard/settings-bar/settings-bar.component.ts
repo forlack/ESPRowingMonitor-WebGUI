@@ -1,32 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Signal } from "@angular/core";
-import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { ChangeDetectionStrategy, Component, computed, inject, Signal } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { MatIconButton } from "@angular/material/button";
-import { MatDialog } from "@angular/material/dialog";
 import { MatIcon } from "@angular/material/icon";
 import { MatToolbar } from "@angular/material/toolbar";
 import { MatTooltip } from "@angular/material/tooltip";
-import { combineLatest, interval, map, take } from "rxjs";
+import { interval, map } from "rxjs";
 
 import { BleServiceFlag, BleServiceNames } from "../../../common/ble.interfaces";
 import {
     Config,
     IDisplayGeneralConfig,
     IErgConnectionStatus,
-    ILogbookDialogData,
     IRowerSettings,
-    ISessionSummary,
     SessionState,
 } from "../../../common/common.interfaces";
 import { ConfigManagerService } from "../../../common/services/config-manager.service";
-import { DataRecorderService } from "../../../common/services/data-recorder.service";
 import { ErgConnectionService } from "../../../common/services/ergometer/erg-connection.service";
-import { ErgGenericDataService } from "../../../common/services/ergometer/erg-generic-data.service";
 import { ErgSettingsService } from "../../../common/services/ergometer/erg-settings.service";
-import { IntervalsIcuService } from "../../../common/services/intervals-icu.service";
+import { MonitorBatteryService } from "../../../common/services/ergometer/monitor-battery.service";
 import { SessionManagerService } from "../../../common/services/session-manager.service";
-import { UtilsService } from "../../../common/services/utils.service";
 import { BatteryLevelPipe } from "../../../common/utils/battery-level.pipe";
-import { LogbookDialogComponent } from "../../dialogs/logbook-dialog/logbook-dialog.component";
+import { LogbookLauncherService } from "../../dialogs/logbook-dialog/logbook-launcher.service";
 import { ConnectErgButtonComponent } from "../toolbar-buttons/connect-erg-button.component";
 import { ConnectHeartRateButtonComponent } from "../toolbar-buttons/connect-heart-rate-button.component";
 import { OpenSettingsButtonComponent } from "../toolbar-buttons/open-settings-button.component";
@@ -54,12 +48,7 @@ export class SettingsBarComponent {
     readonly BleServiceFlag: typeof BleServiceFlag = BleServiceFlag;
     readonly BleServiceNames: typeof BleServiceNames = BleServiceNames;
 
-    readonly batteryLevel: Signal<number> = toSignal(
-        this.ergGenericDataService.streamMonitorBatteryLevel$(),
-        {
-            initialValue: 0,
-        },
-    );
+    readonly batteryLevel: Signal<number | undefined> = inject(MonitorBatteryService).level;
 
     readonly ergConnectionStatus: Signal<IErgConnectionStatus> = toSignal(
         this.ergConnectionService.connectionStatus$(),
@@ -77,12 +66,15 @@ export class SettingsBarComponent {
         ),
         { initialValue: inject(ConfigManagerService).getConfig().display.general },
     );
-    readonly isBatteryLow: Signal<boolean> = computed(
-        (): boolean => this.batteryLevel() > 0 && this.batteryLevel() <= LOW_BATTERY_LEVEL,
-    );
+    readonly isBatteryLow: Signal<boolean> = computed((): boolean => {
+        const level = this.batteryLevel();
+
+        return level !== undefined && level <= LOW_BATTERY_LEVEL;
+    });
     readonly showBattery: Signal<boolean> = computed(
         (): boolean =>
             this.ergConnectionStatus().status === "connected" &&
+            this.batteryLevel() !== undefined &&
             (this.toolbarConfig().batteryIndicator === "always" || this.isBatteryLow()),
     );
     readonly settings: Signal<IRowerSettings> = this.ergSettingsService.rowerSettings;
@@ -100,39 +92,13 @@ export class SettingsBarComponent {
 
     constructor(
         private sessionManager: SessionManagerService,
-        private dataRecorder: DataRecorderService,
         private ergConnectionService: ErgConnectionService,
-        private ergGenericDataService: ErgGenericDataService,
         private ergSettingsService: ErgSettingsService,
-        private dialog: MatDialog,
-        private utils: UtilsService,
-        private destroyRef: DestroyRef,
-        private intervalsIcuService: IntervalsIcuService,
+        private logbookLauncher: LogbookLauncherService,
     ) {}
 
     openLogbook(): void {
-        this.utils.mainSpinner().open();
-        combineLatest([
-            this.dataRecorder.getSessionSummaries$(),
-            this.intervalsIcuService.getUploadedSessionIds$(),
-        ])
-            .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-            .subscribe({
-                next: ([summaries, uploadedSessionIds]: [Array<ISessionSummary>, Array<number>]): void => {
-                    this.utils.mainSpinner().close();
-                    const dialogData: ILogbookDialogData = { summaries, uploadedSessionIds };
-                    this.dialog.open(LogbookDialogComponent, {
-                        autoFocus: false,
-                        data: dialogData,
-                        maxWidth: "95vw",
-                        maxHeight: "95vh",
-                    });
-                },
-                error: (error: unknown): void => {
-                    this.utils.mainSpinner().close();
-                    console.error("Failed to load session summaries for logbook:", error);
-                },
-            });
+        this.logbookLauncher.open();
     }
 
     startSession(): void {

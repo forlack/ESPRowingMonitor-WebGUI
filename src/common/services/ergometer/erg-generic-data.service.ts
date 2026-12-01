@@ -6,6 +6,7 @@ import {
     concatWith,
     defer,
     distinctUntilChanged,
+    EMPTY,
     filter,
     finalize,
     from,
@@ -103,7 +104,7 @@ export class ErgGenericDataService {
                 console.error("batteryCharacteristics:", error);
                 this.snackBar.open("Error while connecting to battery service", "Dismiss");
 
-                return of(0);
+                return EMPTY;
             }),
         );
     }

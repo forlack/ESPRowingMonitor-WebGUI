@@ -23,7 +23,7 @@
                 [class.battery-low]="isBatteryLow()"
                 matTooltipShowDelay="1000"
                 [matTooltip]="batteryLevel() + '%'"
-                >{{ batteryLevel() | batteryLevel }}</mat-icon
+                >{{ batteryLevel() ?? 0 | batteryLevel }}</mat-icon
             >
         }
         @if (sessionState() !== "running" && sessionState() !== "paused") {

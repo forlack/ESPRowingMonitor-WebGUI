@@ -134,6 +134,7 @@ describe("SettingsBarComponent", (): void => {
     const showBatteryIcon = (): void => {
         setToolbarConfig({ batteryIndicator: "always" });
         ergConnectionStatusSubject.next({ status: "connected", deviceName: "Test Device" });
+        batteryLevelSubject.next(100);
     };
 
     beforeEach(async (): Promise<void> => {
@@ -240,7 +241,7 @@ describe("SettingsBarComponent", (): void => {
         });
 
         it("should initialize batteryLevel signal", (): void => {
-            expect(component.batteryLevel()).toBe(0);
+            expect(component.batteryLevel()).toBeUndefined();
         });
 
         it("should initialize ergConnectionStatus signal", (): void => {
@@ -284,6 +285,24 @@ describe("SettingsBarComponent", (): void => {
             expect(fixture.nativeElement.querySelector(".battery-level.battery-low")).toBeTruthy();
         });
 
+        it("should hide the battery icon when there is no battery sensor", async (): Promise<void> => {
+            setToolbarConfig({ batteryIndicator: "always" });
+            ergConnectionStatusSubject.next({ status: "connected", deviceName: "Test Device" });
+            batteryLevelSubject.next(0);
+            await fixture.whenStable();
+
+            expect(fixture.nativeElement.querySelector(".battery-level")).toBeNull();
+        });
+
+        it("should show the low battery icon when the battery drops to 0%", async (): Promise<void> => {
+            ergConnectionStatusSubject.next({ status: "connected", deviceName: "Test Device" });
+            batteryLevelSubject.next(30);
+            batteryLevelSubject.next(0);
+            await fixture.whenStable();
+
+            expect(fixture.nativeElement.querySelector(".battery-level.battery-low")).toBeTruthy();
+        });
+
         it("should hide the battery icon when the ergometer is not connected", async (): Promise<void> => {
             showBatteryIcon();
             batteryLevelSubject.next(10);
@@ -301,7 +320,7 @@ describe("SettingsBarComponent", (): void => {
             );
             await tooltipHarness.show();
             const tooltipText = await tooltipHarness.getTooltipText();
-            expect(tooltipText).toBe("0%");
+            expect(tooltipText).toBe("100%");
         });
 
         it("should render logbook button only when enabled", async (): Promise<void> => {
@@ -429,7 +448,7 @@ describe("SettingsBarComponent", (): void => {
 
     describe("batteryLevel signal", (): void => {
         it("should update when battery level changes", (): void => {
-            expect(component.batteryLevel()).toBe(0);
+            expect(component.batteryLevel()).toBeUndefined();
 
             batteryLevelSubject.next(75);
             expect(component.batteryLevel()).toBe(75);

@@ -52,8 +52,8 @@ import {
 } from "../../../../common/common.interfaces";
 import { versionInfo } from "../../../../common/data/version";
 import { ConfigManagerService } from "../../../../common/services/config-manager.service";
-import { ErgGenericDataService } from "../../../../common/services/ergometer/erg-generic-data.service";
 import { FirmwareUpdateManagerService } from "../../../../common/services/ergometer/firmware-update-manager.service";
+import { MonitorBatteryService } from "../../../../common/services/ergometer/monitor-battery.service";
 import { EnumToArrayPipe } from "../../../../common/utils/enum-to-array.pipe";
 import { getValidationErrors } from "../../../../common/utils/utility.functions";
 import { OtaDialogComponent } from "../../ota-settings-dialog/ota-dialog.component";
@@ -107,12 +107,7 @@ export class GeneralSettingsComponent implements OnInit {
 
     readonly rowerSettings: InputSignal<IRowerSettings> = input.required<IRowerSettings>();
     readonly deviceInfo: InputSignal<IDeviceInformation> = input.required<IDeviceInformation>();
-    readonly batteryLevel: Signal<number> = toSignal(
-        inject(ErgGenericDataService).streamMonitorBatteryLevel$(),
-        {
-            initialValue: 0,
-        },
-    );
+    readonly batteryLevel: Signal<number | undefined> = inject(MonitorBatteryService).level;
     readonly isSupportedDevice: Signal<boolean> = computed((): boolean => {
         const hardwareRevision = this.deviceInfo().hardwareRevision;
 
