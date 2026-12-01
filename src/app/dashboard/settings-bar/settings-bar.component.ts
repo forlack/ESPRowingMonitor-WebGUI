@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Signal } from "@angular/core";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { MatIconButton } from "@angular/material/button";
@@ -45,7 +44,6 @@ const LOW_BATTERY_LEVEL = 25;
         MatIcon,
         MatTooltip,
         MatIconButton,
-        DatePipe,
         BatteryLevelPipe,
         ConnectErgButtonComponent,
         ConnectHeartRateButtonComponent,
@@ -91,11 +89,14 @@ export class SettingsBarComponent {
     readonly timeOfDay: Signal<number> = toSignal(interval(1000).pipe(map((): number => Date.now())), {
         initialValue: Date.now(),
     });
-    // follow the browser locale: 12-hour (e.g. 5:47 PM) where that is the convention, 24-hour elsewhere
-    readonly timeOfDayFormat: string =
-        new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12 === true
-            ? "h:mm a"
-            : "HH:mm";
+    readonly timeOfDayText: Signal<string> = computed((): string =>
+        this.timeFormatter.format(this.timeOfDay()),
+    );
+
+    private readonly timeFormatter: Intl.DateTimeFormat = new Intl.DateTimeFormat(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+    });
 
     constructor(
         private sessionManager: SessionManagerService,
